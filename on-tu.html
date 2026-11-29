@@ -147,14 +147,30 @@ table.words .n{color:var(--mute);width:28px;font-size:12px;font-variant-numeric:
 @media (max-width:640px){.how{grid-template-columns:1fr}}
 .shctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:14px 16px;font-size:14px;margin-bottom:12px}
 .shctl label{display:flex;gap:6px;align-items:center}.shgo{margin-left:auto}
+.addf{border:1px solid var(--hair);border-radius:10px;padding:7px 12px;cursor:pointer;font-weight:700}
+.ftabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.ftabs a{padding:6px 12px;border-radius:12px;background:var(--glass);border:2px solid var(--frame);color:var(--ink);text-decoration:none;font-size:13.5px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ftabs a.on{background:var(--pri);color:#fff}
+.shplayer{padding:14px 16px;display:grid;gap:10px}
+.shplayer video{width:100%;max-height:60vh;border-radius:12px;background:#000;transition:filter .2s}.shplayer video.blur{filter:blur(18px) brightness(.6)}
+.shplayer audio{width:100%}
+.shctl2{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;font-size:14px}.shctl2 label{display:flex;gap:6px;align-items:center}
+.shtools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.shtools .sp{flex:1}
 .shlist{display:grid;gap:8px}
-.sh{display:flex;gap:10px;align-items:center;padding:10px 14px;transition:box-shadow .2s,transform .2s}
+.sh{display:flex;gap:10px;align-items:center;padding:8px 14px;transition:box-shadow .2s,transform .2s}
 .sh.on{box-shadow:0 0 0 4px var(--accent),0 18px 40px rgba(10,8,40,.35);transform:scale(1.01)}
-.shtx{flex:1;min-width:0}.shj{font-size:20px;line-height:1.5}.shv{font-size:13.5px}.shsrc{opacity:.7}
+.shtx{flex:1;min-width:0;font-variant-numeric:tabular-nums}
 .shb{display:flex;gap:4px}.shb button{width:38px;height:38px;padding:0;display:grid;place-items:center}
 .mic.rec{background:var(--bad);color:#fff;animation:pulse 1s infinite}
 @keyframes pulse{50%{transform:scale(1.12)}}
-.hidejp .sh:not(:hover) .shj{filter:blur(7px)}.hidevi .sh:not(:hover) .shv{filter:blur(6px)}
+.gsent{margin:10px 0 0 34px}
+form.sent .sl{font-size:13px}form.sent .typein{margin-top:6px}form.sent .typein input{font-size:16px;padding:8px 12px}
+.smsg{font-size:13px;margin-top:4px}.smsg.ok{color:var(--ok)}.smsg.no{color:var(--bad)}.smsg .ovr{margin-left:6px}
+.mysent{display:grid;gap:4px;margin-top:6px}.mysent>div{display:flex;gap:8px;align-items:center;font-size:15px}.mysent .say{width:30px;height:30px;padding:0;flex:none}
+.fbsent{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--card-solid);border:2px dashed var(--accent)}
+.kpills a.lr:not(.on){box-shadow:inset 0 -4px 0 var(--ok)}
+.lrn{display:inline-flex;gap:6px;align-items:center;margin-top:8px;font-size:13.5px;font-weight:700;padding:4px 10px;border-radius:10px;border:2px solid var(--hair);cursor:pointer}
+.lrn.on{border-color:var(--ok);color:var(--ok)}
 .typein{display:flex;gap:10px;margin-top:18px}
 .typein input{flex:1;font-size:18px;padding:12px 14px;border-radius:14px;min-width:0}
 .typein input.right{background:var(--ok-soft);border-color:var(--ok)}.typein input.wrong{background:var(--bad-soft);border-color:var(--bad)}
@@ -240,6 +256,7 @@ window.addEventListener("scroll",hideTip,{passive:true});
    Interval: 1 -> 3 -> ivl*ease (Hard ×1.2, Easy ×ease×1.3), ±5% ngẫu nhiên, tối đa 365 ngày. */
 function grade(id,ok,ms){
   const now=Date.now();
+  if(!S.cards[id]){S.newLog=S.newLog||{};const nk=dkey();S.newLog[nk]=(S.newLog[nk]||0)+1}
   let c=S.cards[id]||{ivl:0,ef:2.5,reps:0,lapses:0,due:0,seen:0};
   c.seen=(c.seen||0)+1;c.last=now;
   if(!ok){
@@ -260,7 +277,6 @@ function grade(id,ok,ms){
   const k=dkey();S.log[k]=(S.log[k]||0)+1;
   save();
 }
-const dueList=(now=Date.now())=>Object.keys(S.cards).filter(id=>BY[id]&&S.cards[id].due<=now).sort((a,b)=>S.cards[a].due-S.cards[b].due);
 
 /* ---------- câu hỏi ---------- */
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -283,6 +299,52 @@ function makeGQ(it){
   return {id:it.id,type:useEx?"gx":"gm",label:useEx?"Câu này nghĩa là gì?":"Ý nghĩa của mẫu ngữ pháp",prompt:useEx?it.ex[0]:it.jp,pl:true,
     hint:useEx?"Mẫu: "+it.jp:"",answer,opts:shuffle(opts),jpOpts:false,sayText:useEx?it.ex[0]:"",tipP:false,tipO:false};
 }
+
+const dueList=(now=Date.now())=>Object.keys(S.cards).filter(id=>BY[id]&&S.cards[id].due<=now).sort((a,b)=>S.cards[a].due-S.cards[b].due);
+/* ---------- bài đã học: lặp cách quãng chỉ lấy kiến thức các bài này ----------
+   Đã học = tự đánh dấu ở Kiến thức, hoặc tick xong hết buổi học bài đó trong Lộ trình, hoặc làm bài từ ≥80%. */
+if(!S.learned){S.learned={};for(let l=1;l<=11;l++)S.learned["S|"+l]=1;save()} // đã xong JPD133 = sách đỏ 1–11
+function planDone(){loadT();const P=lessonPlan(),o={};for(const k in P)if(P[k].every(x=>T.done[x.key]))o[k]=1;return o}
+function learnedSet(){return Object.assign(planDone(),S.learned)}
+const isLearned=(d,l,L)=>!!(L||learnedSet())[d+"|"+l];
+const DORD={S:0,SC:1,C:2},TORD={w:0,k:1,g:2};
+function newToday(){ // thẻ mới hôm nay: từ / kanji / ngữ pháp của bài đã học mà chưa có thẻ
+  const L=learnedSet(),lim=+(S.opt.newDay||20),used=(S.newLog||{})[dkey()]||0,left=Math.max(0,lim-used);
+  if(!left)return [];
+  return ITEMS.concat(GITEMS).filter(x=>!S.cards[x.id]&&L[x.d+"|"+x.l]).sort((a,b)=>DORD[a.d]-DORD[b.d]||a.l-b.l||TORD[a.t]-TORD[b.t]).slice(0,left).map(x=>x.id);
+}
+const reviewList=()=>dueList().concat(newToday());
+/* ---------- ngữ pháp: bắt buộc tự đặt câu ---------- */
+const JRUN=/[ぁ-ゖァ-ヺー一-鿿々]+/g;
+function jtok(p){return String(p).replace(/（[^）]*）|\([^)]*\)/g," ").split(/[\/／]/).map(a=>a.match(JRUN)||[]).filter(g=>g.length)}
+function lcs(a,b){let m=0;for(let i=0;i<a.length;i++)for(let j=i+m+1;j<=a.length;j++){if(b.includes(a.slice(i,j)))m=j-i;else break}return m}
+function checkSent(it,raw){
+  const t=String(raw).replace(/\s+/g,"");
+  if(!/[ぁ-ゖァ-ヺ一-鿿]/.test(t))return {ok:false,msg:"Câu phải viết bằng tiếng Nhật (kana / kanji)."};
+  if(t.replace(/[。、！？!?.,「」]/g,"").length<4)return {ok:false,msg:"Câu ngắn quá — viết một câu hoàn chỉnh nhé."};
+  if(it.ex&&t.replace(/[。！？]/g,"")===it.ex[0].replace(/\s+/g,"").replace(/[。！？]/g,""))return {ok:false,msg:"Đừng chép câu ví dụ — tự đặt câu của bạn."};
+  const G=jtok(it.jp);if(!G.length)return {ok:true};
+  const fit=g=>g.filter(k=>lcs(k,t)>=Math.ceil(k.length*.6)).length>=Math.ceil(g.length/2);
+  if(G.some(fit))return {ok:true};
+  return {ok:false,miss:true,msg:`Chưa thấy mẫu 「${G[0].join(" … ")}」 trong câu.`};
+}
+function sentHTML(id){const a=(S.sent||{})[id]||[];
+  return `<div class="mysent">${a.map(x=>`<div><button class="say" data-say="${esc(x.t)}" title="Nghe">🔊</button><span class="jp">${esc(x.t)}</span>${x.f?` <span class="ctag">tự xác nhận</span>`:""}</div>`).join("")}</div>`}
+function sentBox(id,req){const it=BY[id];
+  return `<form class="sent" data-g="${id}" autocomplete="off"><div class="muted sl">${req?"<b>Bắt buộc:</b> ":""}✍ Đặt 1 câu của bạn với 「${esc(it.jp)}」</div>
+    <div class="typein"><input lang="ja" placeholder="Gõ câu tiếng Nhật (kana / kanji)…" autocomplete="off" spellcheck="false"><button class="btn-p" type="submit">Lưu câu</button></div>
+    <div class="smsg"></div>${sentHTML(id)}</form>`}
+function wireSent(root,onOk){root.querySelectorAll("form.sent").forEach(f=>{
+  const id=f.dataset.g,it=BY[id],inp=f.querySelector("input"),msg=f.querySelector(".smsg");
+  const keep=(force)=>{S.sent=S.sent||{};const a=S.sent[id]=S.sent[id]||[];a.unshift({t:inp.value.trim(),at:Date.now(),...(force?{f:1}:{})});a.length=Math.min(a.length,5);save();
+    f.querySelector(".mysent").outerHTML=sentHTML(id);inp.value="";msg.className="smsg ok";msg.textContent="✓ Đã lưu câu. Câu của bạn sẽ hiện ở tab Kiến thức.";
+    const F=window.SakugaFX;if(F){const p=F.at(inp,.9,.2);F.kira(p.x,p.y)}
+    const tg=document.querySelector(`[data-ns="${id}"]`);if(tg)tg.remove();onOk&&onOk(id)};
+  f.onsubmit=e=>{e.preventDefault();if(!inp.value.trim()){msg.className="smsg no";msg.textContent="Gõ câu trước đã.";return}
+    const r=checkSent(it,inp.value);if(r.ok)return keep(false);
+    msg.className="smsg no";msg.innerHTML=esc(r.msg)+(r.miss?` <button type="button" class="ovr">Mình dùng dạng chia khác — vẫn lưu</button>`:"");
+    const b=msg.querySelector(".ovr");if(b)b.onclick=()=>keep(true)};
+})}
 
 function makeQ(it,mode,typed){
   if(it.t==="g")return makeGQ(it); // ngữ pháp: luôn trắc nghiệm
@@ -342,7 +404,7 @@ let cur=null;
 function render(){
   const {r,q}=parse(),tab={learn:"home",quiz:"home",practice:"luyen",review:"luyen",shadow:"luyen"}[r]||r;
   document.querySelectorAll(".nav a[data-r]").forEach(a=>a.classList.toggle("on",a.dataset.r===tab));
-  const n=dueList().length,b=$("#dueN");if(b){b.hidden=!n;b.textContent=n>99?"99+":n}
+  const n=reviewList().length,b=$("#dueN");if(b){b.hidden=!n;b.textContent=n>99?"99+":n}
   if(cur)clearTimeout(cur.auto);cur=null;stopShadow();window.scrollTo(0,0);
   if(r==="learn")return viewLearn(q);
   if(r==="quiz")return startQuiz(selection(q),"learn",q);
@@ -356,7 +418,10 @@ function render(){
   viewHome();
 }
 function route(){ // chuyển trang trong app bằng View Transitions (nếu trình duyệt hỗ trợ)
-  if(document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&document.visibilityState==="visible"){const t=document.startViewTransition(render);for(const k of ["ready","finished","updateCallbackDone"])t[k]&&t[k].catch(()=>{})}
+  if(document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&document.visibilityState==="visible"){
+    let done=false;const run=()=>{if(done)return;done=true;render()};
+    const t=document.startViewTransition(run);for(const k of ["ready","finished","updateCallbackDone"])t[k]&&t[k].catch(()=>{});
+    setTimeout(()=>{if(!done){run();try{t.skipTransition()}catch(e){}}},250)} // trình duyệt chưa kịp chạy hiệu ứng -> đổi trang luôn
   else render();
 }
 window.addEventListener("hashchange",route);
@@ -390,7 +455,7 @@ function viewMap(){
     <div class="muted" style="font-size:13.5px">Sách đỏ 初級 → sách vàng 初中級 → sách xanh 中級. Task có nút <b style="color:var(--accent)">Học ▸</b> mở đúng đoạn từ cần học; làm bài ≥80% sẽ tự tick.</div>
     <div class="bar"><i id="pb"></i></div>
     <div class="row"><span class="muted" id="st"></span><span class="muted" id="streak"></span></div></section>
-  <a class="card due" href="#/review" id="dueBox" hidden><b id="dueBoxN">0</b><span>thẻ đến hạn ôn tập (SRS) — từ đã học đến lúc cần nhắc lại</span><span class="tgo">Ôn ngay ▸</span></a>
+  <a class="card due" href="#/review" id="dueBox" hidden><b id="dueBoxN">0</b><span>thẻ cần ôn hôm nay (lặp cách quãng) — thẻ đến hạn + thẻ mới của bài đã học</span><span class="tgo">Ôn ngay ▸</span></a>
   <div class="ctl"><sakuga-button id="goToday">Đến hôm nay</sakuga-button><select id="wk" aria-label="Chọn tuần"></select>
     <button id="toggle">${hideDone?"Hiện tất cả":"Thu gọn ngày đã xong"}</button><button id="scoresBtn">Bảng điểm thi thử</button></div>
   <div id="scores" class="card" hidden></div><div id="m"></div></div>`;
@@ -410,7 +475,7 @@ function viewMap(){
     $("#st").textContent=`${dn}/${tot} task · ${(dn/tot*100).toFixed(1)}% · còn ${LICH.filter(r=>r.date>=today).length} ngày`;
     let s=0;for(const r of [...LICH].reverse()){if(r.date>today)continue;const ok=r.tasks.every((_,i)=>T.done[r.date+"#"+i]);if(ok)s++;else if(r.date!==today)break}
     $("#streak").textContent=`· 🔥 chuỗi ${s} ngày`;
-    const due=dueList().length;$("#dueBox").hidden=!due;$("#dueBoxN").textContent=due;
+    const due=reviewList().length;$("#dueBox").hidden=!due;$("#dueBoxN").textContent=due;
   }
   m.addEventListener("click",e=>{const h=e.target.closest(".dh");if(h)h.parentElement.classList.toggle("collapsed")});
   m.addEventListener("change",e=>{
@@ -480,6 +545,7 @@ function viewSettings(){
   let h=`<div class="lhead"><h1>Cài đặt & sao lưu</h1></div><section class="card set">
     <label><input type="checkbox" id="oK" ${S.opt.showKana?"checked":""}> Hiện cách đọc khi hỏi nghĩa</label>
     <label><input type="checkbox" id="oT" ${S.opt.tts?"checked":""}> Đọc phát âm (giọng máy)</label>
+    <label>Thẻ mới mỗi ngày <select id="oN">${[10,15,20,30,50].map(n=>`<option ${+(S.opt.newDay||20)===n?"selected":""}>${n}</option>`).join("")}</select></label>
     <label>Ôn tập SRS bằng <select id="oM">${opt("mc","trắc nghiệm")}${opt("go","gõ nghĩa (Nhật → Việt)")}${opt("jp","gõ tiếng Nhật (Việt → Nhật)")}</select></label>
     <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button id="exp">Xuất file sao lưu</button><label class="btn-g" style="border:1px solid var(--hair);border-radius:10px;padding:7px 12px;cursor:pointer">Nhập file<input type="file" id="imp" accept=".json" hidden></label></span></section>
     <p class="lead" style="margin-top:14px">Tiến độ lưu trong trình duyệt này — nên xuất file sao lưu định kỳ, và nhập lại khi đổi máy / trình duyệt.</p>`;
@@ -487,28 +553,31 @@ function viewSettings(){
   $("#oK").onchange=e=>{S.opt.showKana=e.target.checked;save()};
   $("#oT").onchange=e=>{S.opt.tts=e.target.checked;save()};
   $("#oM").onchange=e=>{S.opt.revMode=e.target.value;save()};
+  $("#oN").onchange=e=>{S.opt.newDay=+e.target.value;save()};
   $("#exp").onclick=()=>{let t={};try{t=JSON.parse(localStorage.getItem(TKEY)||"{}")}catch(e){}
-    const blob=new Blob([JSON.stringify({srs:S,tracker:t,at:new Date().toISOString()})],{type:"application/json"});
+    let sg={};try{sg=JSON.parse(localStorage.getItem("dekiru-seg-v1")||"{}")}catch(e){}
+    const blob=new Blob([JSON.stringify({srs:S,tracker:t,segs:sg,at:new Date().toISOString()})],{type:"application/json"});
     const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="sao-luu-on-tu-"+dkey()+".json";a.click()};
   $("#imp").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(txt=>{const o=JSON.parse(txt);
-    if(o.srs){S=Object.assign({cards:{},log:{},opt:{}},o.srs);save()}if(o.tracker){try{localStorage.setItem(TKEY,JSON.stringify(o.tracker))}catch(e){}}
+    if(o.srs){S=Object.assign({cards:{},log:{},opt:{}},o.srs);save()}if(o.segs)try{localStorage.setItem("dekiru-seg-v1",JSON.stringify(o.segs))}catch(e){}if(o.tracker){try{localStorage.setItem(TKEY,JSON.stringify(o.tracker))}catch(e){}}
     toast("Đã nhập dữ liệu");render()}).catch(()=>toast("File không hợp lệ"))};
 }
 
 /* ---------- luyện tập ---------- */
-const PSRC={due:"Đến hạn ôn lại (từ, kanji, ngữ pháp)",hard:"Hay sai",rand:"20 thẻ đã thuộc (ngẫu nhiên)",gram:"Ngữ pháp đã học (ngẫu nhiên)",all:"20 thẻ bất kỳ đã gặp"};
+const PSRC={due:"Hôm nay: thẻ đến hạn + thẻ mới từ bài đã học",hard:"Hay sai",rand:"20 thẻ đã thuộc (ngẫu nhiên)",gram:"Ngữ pháp các bài đã học (ngẫu nhiên, có đặt câu)",all:"20 thẻ bất kỳ đã gặp"};
 function practiceList(src){
   const c=S.cards,seen=Object.keys(c).filter(id=>BY[id]);
-  if(src==="due")return dueList();
+  if(src==="due")return reviewList();
+  if(src==="gram"){const L=learnedSet();return shuffle(GITEMS.filter(x=>L[x.d+"|"+x.l]).map(x=>x.id)).slice(0,15)}
   if(src==="hard")return seen.filter(id=>c[id].lapses>0).sort((a,b)=>c[b].lapses-c[a].lapses||c[a].ef-c[b].ef).slice(0,30);
-  const pool=src==="rand"?seen.filter(id=>c[id].reps>0):src==="gram"?seen.filter(id=>BY[id].t==="g"):seen;
+  const pool=src==="rand"?seen.filter(id=>c[id].reps>0):seen;
   return shuffle(pool.slice()).slice(0,20);
 }
 function viewPractice(){
   const MODES=[["mc","Trắc nghiệm","4 đáp án, phím 1–4"],["go","Gõ nghĩa","Nhật → Việt, chấm cả từ đồng nghĩa"],["jp","Gõ tiếng Nhật","Việt → Nhật, gõ kana / kanji / romaji"]];
   let h=`<div class="lhead"><h1>Luyện tập</h1></div>
-  <section class="card how"><div><b>🔁 Lặp cách quãng</b><p>Mỗi từ, kanji, mẫu ngữ pháp bạn đã làm bài sẽ thành một <i>thẻ</i>. Trả lời đúng → lần ôn sau xa dần (1 → 3 → 7 → 20 ngày…); sai → quay lại sau 10 phút. Mỗi ngày chỉ cần ôn hết nhóm <b>Đến hạn ôn lại</b> (≈15′) là nhớ lâu mà không phải học lại từ đầu.</p></div>
-  <div><b>🗣 Shadowing</b><p>Nghe câu mẫu rồi nói đuổi theo ngay, bắt chước cả ngữ điệu, tốc độ. 1) nghe hiểu câu · 2) nhại có nhìn chữ · 3) nhại khi ẩn chữ · 4) ghi âm, nghe lại so với giọng mẫu. Mỗi ngày 10–15′ với câu ví dụ của bài đang học.</p><a class="pbtn" href="#/shadow">Mở Shadowing ▸</a></div></section>
+  <section class="card how"><div><b>🔁 Lặp cách quãng</b><p>Chỉ lấy kiến thức <b>các bài bạn đã học</b> (${Object.keys(learnedSet()).length} bài — đánh dấu ở tab Kiến thức hoặc tick xong trong Lộ trình). Mỗi từ, kanji, mẫu ngữ pháp là một <i>thẻ</i>: đúng → lần ôn sau xa dần (1 → 3 → 7 → 20 ngày…), sai → quay lại sau 10 phút. Mỗi ngày thêm tối đa ${S.opt.newDay||20} thẻ mới. Thẻ ngữ pháp phải <b>tự đặt câu</b>.</p></div>
+  <div><b>🗣 Shadowing</b><p>Chỉ dùng <b>audio / video của sách Dekiru</b>: thêm file của bài, app tự chia thành từng câu, phát từng câu cho bạn nhại theo, ghi âm giọng mình để so. 1) nghe hiểu · 2) nhại nhìn sách · 3) nhại không nhìn · 4) ghi âm so sánh.</p><a class="pbtn" href="#/shadow">Mở Shadowing ▸</a></div></section>
   <p class="lead">Chọn nhóm thẻ rồi chọn kiểu làm bài. Luyện theo từng bài: vào <a href="#/kienthuc" style="color:#fff">Kiến thức</a> hoặc <a href="#/" style="color:#fff">Tiến độ</a>.</p>`;
   for(const [src,name] of Object.entries(PSRC)){
     const n=practiceList(src).length;
@@ -537,109 +606,163 @@ function viewKnow(q){
   const l=ls.includes(+q.l)?+q.l:(last.d===d&&ls.includes(+last.l)?+last.l:ls[0]);
   try{localStorage.setItem("kt",JSON.stringify({d,l}))}catch(e){}
   const L=G[l],its=ITEMS.filter(x=>x.d===d&&x.l===l),w=its.filter(x=>x.t==="w"),k=its.filter(x=>x.t==="k");
+  const LS=learnedSet(),lrn=!!LS[d+"|"+l],byPlan=!S.learned[d+"|"+l]&&lrn;
   let h=`<div class="lhead"><h1>Kiến thức theo bài</h1></div>
     <div class="kbooks">${decks.map(x=>`<a href="#/kienthuc?d=${x}&l=${x===last.d&&last.l?last.l:1}" class="${x===d?"on":""} b${x}">${KBOOK[x][0]} <span class="jp">${KBOOK[x][1]}</span></a>`).join("")}</div>
-    <div class="kpills">${ls.map(n=>`<a href="#/kienthuc?d=${d}&l=${n}" class="${n===l?"on":""}">${n}</a>`).join("")}</div>
+    <div class="kpills">${ls.map(n=>`<a href="#/kienthuc?d=${d}&l=${n}" class="${n===l?"on":""} ${LS[d+"|"+n]?"lr":""}" title="${LS[d+"|"+n]?"Đã học":"Chưa học"}">${n}</a>`).join("")}</div>
     <section class="card khead"><div><div class="muted" style="font-size:13px">できる日本語 ${KBOOK[d][1]} · 第${l}課</div><h2 style="margin:2px 0 0;color:var(--ink);text-shadow:none">${esc(L.t)} <span class="muted" style="font-size:16px">— ${esc(L.vi)}</span></h2>
-      <div class="muted" style="font-size:13px;margin-top:4px">${L.g.length} mẫu ngữ pháp · ${w.length} từ mới · ${k.length} kanji</div></div>
+      <div class="muted" style="font-size:13px;margin-top:4px">${L.g.length} mẫu ngữ pháp · ${w.length} từ mới · ${k.length} kanji</div>
+      <label class="lrn ${lrn?"on":""}" title="Bài đã học thì từ, kanji, ngữ pháp của bài được đưa vào lặp cách quãng"><input type="checkbox" id="lrn" ${lrn?"checked":""} ${byPlan?"disabled":""}> ${lrn?"✓ Đã học — đang lặp cách quãng":"Đánh dấu đã học bài này"}${byPlan?" (theo lộ trình)":""}</label></div>
       <div class="go">${its.length?`<sakuga-button data-href="#/learn?d=${d}&l=${l}">Học từ & kanji</sakuga-button>`:""}<sakuga-button variant="secondary" data-href="#/quiz?gd=${d}&gl=${l}&m=mc${q.task?"&task="+encodeURIComponent(q.task):""}">Ôn ngữ pháp 🔁</sakuga-button><sakuga-button variant="secondary" data-href="#/shadow?d=${d}&l=${l}">Shadowing 🗣</sakuga-button></div></section>
-    <h2>Ngữ pháp</h2><div class="glist">${L.g.map((g,i)=>`<section class="card gp"><div class="gpt"><span class="gn">${i+1}</span><b class="jp">${esc(g.p)}</b>${cardTag("g:"+d+":"+l+":"+i)}</div>
-      <div class="gm">${esc(g.m)}</div>${g.ex?`<div class="gex"><button class="say" data-say="${esc(g.ex[0])}" title="Nghe">🔊</button><div><div class="jp">${rtS(g.ex[0])}</div><div class="muted">${esc(g.ex[1])}</div></div></div>`:""}</section>`).join("")}</div>`;
+    <h2>Ngữ pháp <span class="muted" style="font-size:14px;text-shadow:none">· mỗi mẫu phải tự đặt ít nhất 1 câu</span></h2><div class="glist">${L.g.map((g,i)=>{const id="g:"+d+":"+l+":"+i,has=((S.sent||{})[id]||[]).length;
+      return `<section class="card gp"><div class="gpt"><span class="gn">${i+1}</span><b class="jp">${esc(g.p)}</b>${has?"":`<span class="ctag due" data-ns="${id}">chưa đặt câu</span>`}${cardTag(id)}</div>
+      <div class="gm">${esc(g.m)}</div>${g.ex?`<div class="gex"><button class="say" data-say="${esc(g.ex[0])}" title="Nghe">🔊</button><div><div class="jp">${rtS(g.ex[0])}</div><div class="muted">${esc(g.ex[1])}</div></div></div>`:""}
+      <div class="gsent">${sentBox(id,false)}</div></section>`}).join("")}</div>`;
   if(w.length)h+=`<h2>Từ mới (${w.length})</h2><section class="card"><table class="words">${w.map((x,i)=>`<tr><td class="n">${i+1}</td><td class="w">${rt(x.jp,x.kana)}</td><td class="k">${esc(x.kana)}</td><td>${esc(x.vi)}</td><td style="width:36px"><button class="say" data-say="${esc(x.kana||x.jp)}" title="Nghe">🔊</button></td></tr>`).join("")}</table></section>`;
   if(k.length)h+=`<h2>Kanji (${k.length})</h2><div class="kgrid">${k.map(x=>`<div class="card kc"><div class="ch">${esc(x.jp)}</div><div class="hv">${esc(x.hv)}</div><div>${esc(x.vi)}</div><dl>${x.on?`<dt>On</dt><dd>${esc(x.on)}</dd>`:""}${x.kun?`<dt>Kun</dt><dd>${esc(x.kun)}</dd>`:""}
     ${(x.ex||[]).length?`<dt>Ví dụ</dt><dd>${x.ex.map(e=>esc(e[0])+(e[1]&&e[1]!==e[0]?`（${esc(e[1])}）`:"")).join("<br>")}</dd>`:""}</dl></div>`).join("")}</div>`;
   else h+=`<p class="lead" style="margin-top:20px">Bài này sách không có kanji mới — ôn lại kanji các bài trước.</p>`;
   h+=`<div class="acts">${l>ls[0]?`<a class="pbtn" href="#/kienthuc?d=${d}&l=${l-1}">← Bài ${l-1}</a>`:""}${l<ls.at(-1)?`<a class="pbtn" href="#/kienthuc?d=${d}&l=${l+1}">Bài ${l+1} →</a>`:""}</div>`;
-  app.innerHTML=h;
+  app.innerHTML=h;wireSent(app);
+  const cb=$("#lrn");if(cb)cb.onchange=e=>{if(e.target.checked)S.learned[d+"|"+l]=Date.now();else delete S.learned[d+"|"+l];save();
+    toast(e.target.checked?"Đã thêm bài vào lặp cách quãng (thẻ mới xuất hiện dần mỗi ngày)":"Đã bỏ đánh dấu");render()};
 }
 
-/* ---------- Shadowing: nghe → nhại theo → ghi âm so sánh ---------- */
-let SH={run:false,i:0,rec:{},mr:null,stream:null};
-function stopShadow(){SH.run=false;try{speechSynthesis.cancel()}catch(e){}
+/* ---------- Shadowing: chỉ dùng audio / video của sách できる日本語 ----------
+   File lưu trong IndexedDB của trình duyệt (không tải lên mạng). Mỗi file được chia thành từng câu
+   (tự động theo khoảng lặng, hoặc tự cắt bằng phím M), phát từng câu × N lần để nhại theo. */
+const MDB={p:null,
+  open(){return this.p||(this.p=new Promise((res,rej)=>{const r=indexedDB.open("dekiru-media",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
+  async run(mode,fn){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction("f",mode),r=fn(t.objectStore("f"));t.oncomplete=()=>res(r&&r.result);t.onerror=t.onabort=()=>rej(t.error)})},
+  get(id){return this.run("readonly",s=>s.get(id))},put(id,b){return this.run("readwrite",s=>s.put(b,id))},del(id){return this.run("readwrite",s=>s.delete(id))}};
+const SEGK="dekiru-seg-v1";
+let SG={};try{SG=JSON.parse(localStorage.getItem(SEGK)||"{}")}catch(e){}
+SG.files=SG.files||{};SG.seg=SG.seg||{}; // files: {id:{d,l,name,type,size,at}} · seg: {id:[[giây bắt đầu, giây kết thúc],…]}
+const saveSG=()=>{try{localStorage.setItem(SEGK,JSON.stringify(SG))}catch(e){}};
+let SH={run:false,i:0,rec:{},mr:null,stream:null,cancel:null,url:null,m:null,tok:0,cutFn:null};
+function stopShadow(){SH.run=false;if(SH.cancel)SH.cancel();
+  try{if(SH.m)SH.m.pause()}catch(e){}
   try{if(SH.mr&&SH.mr.state!=="inactive")SH.mr.stop()}catch(e){}
   if(SH.stream){SH.stream.getTracks().forEach(t=>t.stop());SH.stream=null}}
-function jaVoice(){const v=(window.speechSynthesis&&speechSynthesis.getVoices())||[];return v.find(x=>/ja[-_]JP/i.test(x.lang)&&/Google|Natural|Online/i.test(x.name))||v.find(x=>/^ja/i.test(x.lang))}
-function speakP(text,rate){return new Promise(res=>{
-  if(!window.speechSynthesis){setTimeout(res,1500);return}
-  const u=new SpeechSynthesisUtterance(text);u.lang="ja-JP";u.rate=rate;const v=jaVoice();if(v)u.voice=v;
-  const t0=performance.now(),cap=setTimeout(()=>res(performance.now()-t0),text.length*450/rate+4000);
-  u.onend=u.onerror=()=>{clearTimeout(cap);res(performance.now()-t0)};
-  speechSynthesis.cancel();speechSynthesis.speak(u)})}
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function shadowSents(d,l){
-  const L=((window.NGUPHAP||{})[d]||{})[l],out=[];
-  if(L)L.g.forEach(g=>{if(g.ex)out.push({jp:g.ex[0],vi:g.ex[1],src:g.p})});
-  if(!out.length)ITEMS.filter(x=>x.d===d&&x.l===+l&&x.t==="w").forEach(x=>out.push({jp:x.jp,vi:x.vi,src:x.kana}));
-  return out;
-}
+const sleepC=ms=>new Promise(r=>{const t=setTimeout(()=>{SH.cancel=null;r()},ms);SH.cancel=()=>{clearTimeout(t);SH.cancel=null;r()}});
+function playSeg(m,a,b){return new Promise(res=>{let done=false,t=0;
+  const end=()=>{if(done)return;done=true;clearInterval(t);try{m.pause()}catch(e){}SH.cancel=null;res()};
+  SH.cancel=end;m.currentTime=a;const pr=m.play();if(pr&&pr.catch)pr.catch(end);
+  t=setInterval(()=>{if(m.currentTime>=b-.02||m.ended)end()},30)})}
+async function autoSplit(blob){ // chia câu theo khoảng lặng ≥0.32s
+  const AC=window.AudioContext||window.webkitAudioContext,ac=new AC();
+  try{const buf=await ac.decodeAudioData(await blob.arrayBuffer());
+    const sr=buf.sampleRate,ch=buf.numberOfChannels,hop=Math.round(sr*.02),F=Math.floor(buf.length/hop),rms=new Float32Array(F);
+    const data=[...Array(ch)].map((_,c)=>buf.getChannelData(c));
+    for(let f=0;f<F;f++){let s=0,n=0;for(let i=f*hop,e=i+hop;i<e;i+=2){let v=0;for(const dd of data)v+=dd[i];v/=ch;s+=v*v;n++}rms[f]=Math.sqrt(s/n)}
+    const so=Array.from(rms).sort((a,b)=>a-b),p10=so[Math.floor(F*.1)]||0,p90=so[Math.floor(F*.9)]||0,thr=Math.max(.004,p10+(p90-p10)*.12);
+    const minSil=16,segs=[];let st=-1,sil=0;
+    for(let f=0;f<F;f++){if(rms[f]>thr){if(st<0)st=f;sil=0}else if(st>=0&&++sil>=minSil){segs.push([st,f-sil+1]);st=-1;sil=0}}
+    if(st>=0)segs.push([st,F]);
+    const out=[];for(const [a,b] of segs){const A=a*.02,B=b*.02;if(out.length&&(B-A<.6||A-out.at(-1)[1]<.15))out.at(-1)[1]=B;else out.push([A,B])}
+    return out.filter(x=>x[1]-x[0]>=.4).map(([a,b])=>[+Math.max(0,a-.15).toFixed(2),+Math.min(buf.duration,b+.2).toFixed(2)]);
+  }finally{try{ac.close()}catch(e){}}}
+function shLessons(d){return [...new Set(ITEMS.filter(x=>x.d===d&&x.l>0).map(x=>x.l).concat(Object.keys((window.NGUPHAP||{})[d]||{}).map(Number)))].sort((a,b)=>a-b)}
+const fmtT=t=>{t=Math.max(0,t);return Math.floor(t/60)+":"+(t%60).toFixed(1).padStart(4,"0")};
+const shSel=(id,cur,arr)=>`<select id="${id}">${arr.map(([v,t])=>`<option value="${v}" ${String(cur)===String(v)?"selected":""}>${t}</option>`).join("")}</select>`;
+document.addEventListener("keydown",e=>{if((e.key==="m"||e.key==="M")&&!e.ctrlKey&&!e.metaKey&&!e.target.matches("input,select,textarea")&&SH.cutFn&&document.getElementById("shM")){e.preventDefault();SH.cutFn()}});
 function viewShadow(q){
   let last={};try{last=JSON.parse(localStorage.getItem("kt")||"{}")}catch(e){}
-  const d=KBOOK[q.d]?q.d:(KBOOK[last.d]?last.d:"S");
-  const lessons=[...new Set(ITEMS.filter(x=>x.d===d&&x.l>0).map(x=>x.l).concat(Object.keys((window.NGUPHAP||{})[d]||{}).map(Number)))].sort((a,b)=>a-b);
+  const d=KBOOK[q.d]?q.d:(KBOOK[last.d]?last.d:"S"),lessons=shLessons(d);
   const l=lessons.includes(+q.l)?+q.l:(last.d===d&&lessons.includes(+last.l)?+last.l:lessons[0]);
-  const list=shadowSents(d,l),o=S.opt;
-  o.shRate=o.shRate||.85;o.shRep=o.shRep||2;o.shMode=o.shMode||"repeat";
-  SH.i=0;SH.rec={};
-  const sel=(id,cur,arr)=>`<select id="${id}">${arr.map(([v,t])=>`<option value="${v}" ${String(cur)===String(v)?"selected":""}>${t}</option>`).join("")}</select>`;
+  const files=Object.entries(SG.files).filter(([,f])=>f.d===d&&f.l===l).sort((a,b)=>a[1].name.localeCompare(b[1].name,"ja",{numeric:true}));
+  const fid=files.some(([id])=>id===q.f)?q.f:(files[0]||[])[0];
+  const has=n=>Object.values(SG.files).some(f=>f.d===d&&f.l===n);
+  SH.i=0;SH.rec={};SH.cutFn=null;if(SH.url){URL.revokeObjectURL(SH.url);SH.url=null}SH.m=null;const tok=++SH.tok;
   app.innerHTML=`<div class="lhead"><h1>Shadowing 🗣</h1></div>
-    <p class="lead">Nghe câu mẫu → nói đuổi theo ngay, bắt chước ngữ điệu. Lượt 1 nhìn chữ, lượt sau bật <b>Ẩn chữ</b>. Bấm 🎙 để ghi âm giọng mình rồi ▷ nghe lại so với 🔊 giọng mẫu.</p>
+    <p class="lead">Chỉ luyện với <b>audio / video của sách できる日本語</b> (CD, file nghe, video bài học thầy cô / FLM gửi). Thêm file cho từng bài → app tự chia thành từng câu → phát từng câu để bạn nhại theo → 🎙 ghi âm giọng mình, ▷ nghe lại so với giọng sách.</p>
     <section class="card shctl">
-      <label>Sách ${sel("shD",d,Object.entries(KBOOK).map(([k,v])=>[k,v[0]+" "+v[1]]))}</label>
-      <label>Bài ${sel("shL",l,lessons.map(n=>[n,"Bài "+n]))}</label>
-      <label>Tốc độ ${sel("shR",o.shRate,[[.7,"chậm 0.7×"],[.85,"vừa 0.85×"],[1,"thường 1×"],[1.15,"nhanh 1.15×"]])}</label>
-      <label>Mỗi câu ${sel("shN",o.shRep,[[1,"1 lần"],[2,"2 lần"],[3,"3 lần"],[5,"5 lần"]])}</label>
-      <label>Kiểu ${sel("shM",o.shMode,[["repeat","Nghe rồi nhắc lại (có khoảng nghỉ)"],["shadow","Nói đuổi theo (shadowing liền)"]])}</label>
-      <label><input type="checkbox" id="shH" ${o.shHide?"checked":""}> Ẩn chữ</label>
-      <label><input type="checkbox" id="shV" ${o.shHideVi?"checked":""}> Ẩn nghĩa</label>
-      <span class="shgo"><sakuga-button id="shPlay">▶ Bắt đầu</sakuga-button></span>
-      <div class="muted" id="shWarn" style="font-size:12.5px;width:100%"></div></section>
-    <div class="shlist ${o.shHide?"hidejp":""} ${o.shHideVi?"hidevi":""}">${list.map((x,i)=>`<section class="card sh" data-i="${i}"><span class="gn">${i+1}</span>
-      <div class="shtx"><div class="jp shj">${rtS(x.jp)}</div><div class="muted shv">${esc(x.vi)}${x.src?` <span class="shsrc">· ${esc(x.src)}</span>`:""}</div></div>
-      <div class="shb"><button class="say" data-sh="${i}" title="Nghe mẫu">🔊</button><button class="mic" data-rec="${i}" title="Ghi âm giọng mình">🎙</button><button class="say" data-pl="${i}" title="Nghe lại giọng mình" disabled>▷</button></div></section>`).join("")}</div>
-    ${list.length?"":`<div class="card empty">Bài này chưa có câu mẫu.</div>`}`;
-  const save2=()=>save(),go=(dd,ll)=>{location.hash=`#/shadow?d=${dd}&l=${ll}`};
-  $("#shD").onchange=e=>go(e.target.value,1);$("#shL").onchange=e=>go(d,e.target.value);
-  $("#shR").onchange=e=>{o.shRate=+e.target.value;save2()};$("#shN").onchange=e=>{o.shRep=+e.target.value;save2()};
-  $("#shM").onchange=e=>{o.shMode=e.target.value;save2()};
-  $("#shH").onchange=e=>{o.shHide=e.target.checked;save2();$(".shlist").classList.toggle("hidejp",o.shHide)};
-  $("#shV").onchange=e=>{o.shHideVi=e.target.checked;save2();$(".shlist").classList.toggle("hidevi",o.shHideVi)};
-  const warn=()=>{const w=$("#shWarn");if(!w)return;w.textContent="";if(!window.speechSynthesis)$("#shWarn").textContent="Trình duyệt không có giọng đọc — dùng Chrome / Edge.";
-    else if(!jaVoice())$("#shWarn").textContent="Chưa thấy giọng đọc tiếng Nhật. Windows: Cài đặt → Thời gian & ngôn ngữ → Giọng nói → thêm tiếng Nhật; hoặc dùng Chrome / Edge.";};
-  warn();if(window.speechSynthesis)speechSynthesis.onvoiceschanged=warn;
-  const cards=[...app.querySelectorAll(".sh")];
-  const mark=i=>{cards.forEach((c,j)=>c.classList.toggle("on",j===i));if(cards[i])cards[i].scrollIntoView({block:"center",behavior:"smooth"})};
-  const btn=$("#shPlay");
-  async function run(){
+      <label>Sách ${shSel("shD",d,Object.entries(KBOOK).map(([k,v])=>[k,v[0]+" "+v[1]]))}</label>
+      <label>Bài ${shSel("shL",l,lessons.map(n=>[n,"Bài "+n+(has(n)?" ●":"")]))}</label>
+      <label class="btn-g addf">＋ Thêm audio / video bài ${l}<input type="file" id="shF" accept="audio/*,video/*,.mp3,.m4a,.mp4,.wav,.ogg,.webm,.aac" multiple hidden></label>
+      <span class="muted" style="font-size:12.5px;width:100%">File chỉ lưu trong trình duyệt này, không tải lên mạng. ● = bài đã có file.</span></section>
+    ${files.length?`<div class="ftabs">${files.map(([id,f])=>`<a href="#/shadow?d=${d}&l=${l}&f=${id}" class="${id===fid?"on":""}" title="${esc(f.name)}">${/^video/.test(f.type)?"🎬":"🎧"} ${esc(f.name)}</a>`).join("")}</div>
+    <section class="card shplayer" id="shP"><div class="muted">Đang mở file…</div></section>`
+    :`<div class="card empty"><h2 style="margin-top:0">Bài ${l} chưa có audio / video</h2><p class="muted">Bấm <b>＋ Thêm audio / video</b> rồi chọn file nghe (mp3…) hoặc video của bài ${l} — ${KBOOK[d][0]} ${KBOOK[d][1]}. Chọn được nhiều file một lúc (hội thoại, luyện nghe, video…).</p></div>`}`;
+  const go=(dd,ll)=>{location.hash=`#/shadow?d=${dd}&l=${ll}`};
+  $("#shD").onchange=e=>go(e.target.value,shLessons(e.target.value)[0]);$("#shL").onchange=e=>go(d,e.target.value);
+  $("#shF").onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;let lastId=null,n=0;
+    try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(err){}
+    toast("Đang lưu "+fs.length+" file…");
+    for(const f of fs){const id="m"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+      try{await MDB.put(id,f);SG.files[id]={d,l,name:f.name,type:f.type||(/\.(mp4|webm|mov|m4v)$/i.test(f.name)?"video/mp4":"audio/mpeg"),size:f.size,at:Date.now()};lastId=id;n++}
+      catch(err){toast("Không lưu được "+f.name+" (bộ nhớ trình duyệt đầy?)")}}
+    saveSG();if(lastId){toast("Đã thêm "+n+" file");location.hash=`#/shadow?d=${d}&l=${l}&f=${lastId}`}};
+  if(fid)MDB.get(fid).then(b=>{if(tok!==SH.tok)return;const P=$("#shP");if(!P)return;
+    if(!b){P.innerHTML=`<div class="muted">Không còn dữ liệu file này trong trình duyệt (có thể đã bị xoá bộ nhớ). Thêm lại file nhé.</div><div><button id="shDel">Xoá khỏi danh sách</button></div>`;
+      $("#shDel").onclick=()=>{delete SG.files[fid];delete SG.seg[fid];saveSG();render()};return}
+    shPlayer(d,l,fid,b)}).catch(()=>{const P=$("#shP");if(P)P.innerHTML=`<div class="muted">Trình duyệt chặn bộ nhớ IndexedDB — không mở được file.</div>`});
+}
+function shPlayer(d,l,id,blob){
+  const P=$("#shP"),f=SG.files[id],o=S.opt,isV=/^video/.test(blob.type||f.type);
+  o.shRate=o.shRate||1;o.shRep=o.shRep||2;o.shMode=o.shMode||"repeat";
+  SH.url=URL.createObjectURL(blob);
+  P.innerHTML=`${isV?`<video id="shM" src="${SH.url}" controls playsinline preload="auto" class="${o.shBlur?"blur":""}"></video>`:`<audio id="shM" src="${SH.url}" controls preload="auto"></audio>`}
+    <div class="shctl2">
+      <label>Tốc độ ${shSel("shR",o.shRate,[[.6,"0.6×"],[.75,"0.75×"],[.85,"0.85×"],[1,"1×"],[1.15,"1.15×"]])}</label>
+      <label>Mỗi câu ${shSel("shN",o.shRep,[[1,"1 lần"],[2,"2 lần"],[3,"3 lần"],[5,"5 lần"]])}</label>
+      <label>Kiểu ${shSel("shK",o.shMode,[["repeat","Nghe rồi nhắc lại (dừng chờ bạn nói)"],["shadow","Nói đuổi theo (liền mạch)"]])}</label>
+      ${isV?`<label><input type="checkbox" id="shB" ${o.shBlur?"checked":""}> Che hình (chỉ nghe)</label>`:""}
+      <span class="shgo"><sakuga-button id="shPlay">▶ Luyện từng câu</sakuga-button></span></div>
+    <div class="shtools"><button id="shAuto">✂ Tự chia câu</button><button id="shCut" title="Phím M">＋ Cắt câu tại chỗ đang phát (M)</button><button id="shReset">Bỏ chia câu</button><span class="sp"></span><button id="shDel">🗑 Xoá file</button></div>
+    <div class="muted" id="shInfo" style="font-size:12.5px"></div>
+    <div class="shlist" id="shS"></div>`;
+  const m=SH.m=$("#shM");m.defaultPlaybackRate=m.playbackRate=o.shRate;
+  const segs=()=>SG.seg[id]||[];
+  const list=()=>{const a=segs(),box=$("#shS"),inf=$("#shInfo");if(!box)return;
+    inf.textContent=a.length?`${a.length} câu · 🔊 nghe câu, 🎙 ghi âm, ▷ nghe lại giọng mình. Câu cắt chưa đúng: phát tới chỗ cần cắt rồi bấm M, hoặc ⤒ để gộp với câu trên.`:"Chưa chia câu — bấm ✂ Tự chia câu, hoặc vừa nghe vừa bấm M ở cuối mỗi câu.";
+    box.innerHTML=a.map(([x,y],i)=>`<section class="card sh" data-i="${i}"><span class="gn">${i+1}</span><div class="shtx"><b>${fmtT(x)} – ${fmtT(y)}</b> <span class="muted">(${(y-x).toFixed(1)}s)</span></div>
+      <div class="shb"><button class="say" data-sp="${i}" title="Nghe câu này">🔊</button><button class="mic" data-rec="${i}" title="Ghi âm giọng mình">🎙</button><button class="say" data-pl="${i}" title="Nghe lại giọng mình" ${SH.rec[i]?"":"disabled"}>▷</button>${i?`<button data-mg="${i}" title="Gộp với câu trên">⤒</button>`:""}</div></section>`).join("")};
+  const ensure=()=>{if(!segs().length&&isFinite(m.duration)&&m.duration>0)SG.seg[id]=[[0,+m.duration.toFixed(2)]]};
+  const doAuto=async()=>{const inf=$("#shInfo");if(blob.size>300e6){inf.textContent="File lớn quá để tự chia — vừa nghe vừa bấm M ở cuối mỗi câu.";return}
+    inf.textContent="Đang chia câu theo khoảng lặng…";
+    try{const a=await autoSplit(blob);if(!$("#shS"))return;if(!a.length)throw 0;SG.seg[id]=a;saveSG();SH.rec={};list();toast(`Đã chia thành ${a.length} câu`)}
+    catch(e){if($("#shInfo"))$("#shInfo").textContent="Không tự chia được (định dạng lạ) — vừa nghe vừa bấm M ở cuối mỗi câu để tự cắt."}};
+  const cut=SH.cutFn=()=>{ensure();const t=+m.currentTime.toFixed(2),a=segs(),k=a.findIndex(([x,y])=>t>x+.2&&t<y-.2);
+    if(k<0){toast("Phát tới cuối một câu rồi bấm M");return}a.splice(k,1,[a[k][0],t],[t,a[k][1]]);saveSG();SH.rec={};list();toast("Đã cắt ở "+fmtT(t))};
+  list();if(!segs().length)doAuto();
+  $("#shAuto").onclick=doAuto;$("#shCut").onclick=cut;
+  $("#shReset").onclick=()=>{delete SG.seg[id];saveSG();SH.rec={};list()};
+  $("#shDel").onclick=async()=>{if(!confirm(`Xoá file “${f.name}” khỏi trình duyệt?`))return;stopShadow();
+    try{await MDB.del(id)}catch(e){}delete SG.files[id];delete SG.seg[id];saveSG();const h=`#/shadow?d=${d}&l=${l}`;if(location.hash===h)render();else location.hash=h};
+  $("#shR").onchange=e=>{o.shRate=+e.target.value;m.playbackRate=o.shRate;save()};
+  $("#shN").onchange=e=>{o.shRep=+e.target.value;save()};$("#shK").onchange=e=>{o.shMode=e.target.value;save()};
+  const bl=$("#shB");if(bl)bl.onchange=e=>{o.shBlur=e.target.checked;save();m.classList.toggle("blur",o.shBlur)};
+  const btn=$("#shPlay"),cards=()=>[...P.querySelectorAll(".sh")];
+  const mark=i=>{cards().forEach((c,j)=>c.classList.toggle("on",j===i));const c=cards()[i];if(c)c.scrollIntoView({block:"nearest",behavior:"smooth"})};
+  async function run(){ensure();const a=segs();if(!a.length){toast("File chưa tải xong");return}
     SH.run=true;btn.textContent="⏸ Dừng";
-    for(let i=SH.i;i<list.length&&SH.run;i++){
-      SH.i=i;mark(i);
-      for(let r=0;r<o.shRep&&SH.run;r++){
-        const dur=await speakP(list[i].jp,o.shRate);if(!SH.run)break;
-        await sleep(o.shMode==="repeat"?Math.max(1500,dur*1.15):600);
-      }
-    }
-    if(SH.run){SH.i=0;toast("Xong một lượt 🎉 Thử lại với Ẩn chữ nhé");const F=window.SakugaFX;if(F){const p=F.at(btn);F.sfx("don",p.x,p.y-30,{size:60})}}
-    SH.run=false;btn.textContent="▶ Bắt đầu";mark(-1);
-  }
+    for(let i=SH.i;i<a.length&&SH.run;i++){SH.i=i;mark(i);
+      for(let r=0;r<o.shRep&&SH.run;r++){m.playbackRate=o.shRate;await playSeg(m,a[i][0],a[i][1]);if(!SH.run)break;
+        await sleepC(o.shMode==="repeat"?Math.max(1200,(a[i][1]-a[i][0])/o.shRate*1100+400):350)}}
+    if(SH.run){SH.i=0;toast("Xong một lượt 🎉 Lượt sau thử không nhìn sách nhé");const F=window.SakugaFX;if(F){const p=F.at(btn);F.sfx("don",p.x,p.y-30,{size:60})}}
+    SH.run=false;btn.textContent="▶ Luyện từng câu";mark(-1)}
   btn.onclick=()=>{if(SH.run){stopShadow();btn.textContent="▶ Tiếp tục"}else run()};
-  app.querySelector(".shlist").addEventListener("click",async e=>{
-    const a=e.target.closest("[data-sh]"),rb=e.target.closest("[data-rec]"),pb=e.target.closest("[data-pl]");
-    if(a){stopShadow();btn.textContent="▶ Bắt đầu";const i=+a.dataset.sh;SH.i=i;mark(i);speakP(list[i].jp,o.shRate)}
+  $("#shS").addEventListener("click",async e=>{
+    const sp=e.target.closest("[data-sp]"),rb=e.target.closest("[data-rec]"),pb=e.target.closest("[data-pl]"),mg=e.target.closest("[data-mg]");
+    if(sp){stopShadow();btn.textContent="▶ Luyện từng câu";const i=+sp.dataset.sp,a=segs();SH.i=i;mark(i);m.playbackRate=o.shRate;playSeg(m,a[i][0],a[i][1])}
     if(pb){const u=SH.rec[pb.dataset.pl];if(u)new Audio(u).play()}
+    if(mg){const i=+mg.dataset.mg,a=segs();a[i-1][1]=a[i][1];a.splice(i,1);saveSG();SH.rec={};list()}
     if(rb){const i=+rb.dataset.rec;
       if(SH.mr&&SH.mr.state==="recording"){SH.mr.stop();return}
       if(!navigator.mediaDevices||!window.MediaRecorder){toast("Trình duyệt không hỗ trợ ghi âm");return}
-      try{SH.run=false;speechSynthesis.cancel();
+      try{stopShadow();btn.textContent="▶ Luyện từng câu";
         SH.stream=await navigator.mediaDevices.getUserMedia({audio:true});
         const ch=[],mr=new MediaRecorder(SH.stream);SH.mr=mr;
         mr.ondataavailable=ev=>ch.push(ev.data);
         mr.onstop=()=>{rb.classList.remove("rec");if(SH.stream){SH.stream.getTracks().forEach(t=>t.stop());SH.stream=null}
-          if(ch.length){SH.rec[i]=URL.createObjectURL(new Blob(ch,{type:mr.mimeType}));const p=app.querySelector(`[data-pl="${i}"]`);if(p){p.disabled=false;new Audio(SH.rec[i]).play()}}};
-        rb.classList.add("rec");mr.start();setTimeout(()=>{if(mr.state==="recording")mr.stop()},12000);
+          if(ch.length){SH.rec[i]=URL.createObjectURL(new Blob(ch,{type:mr.mimeType}));const p=P.querySelector(`[data-pl="${i}"]`);if(p){p.disabled=false;new Audio(SH.rec[i]).play()}}};
+        rb.classList.add("rec");mr.start();setTimeout(()=>{if(mr.state==="recording")mr.stop()},15000);
         toast("Đang ghi âm… nói xong bấm 🎙 lần nữa");
       }catch(err){toast("Không mở được micro (cần cho phép quyền micro)")}}
   });
 }
+
 
 /* ---------- danh sách học ---------- */
 function viewLearn(q){
@@ -662,7 +785,7 @@ function viewLearn(q){
 
 /* ---------- phiên trắc nghiệm ---------- */
 function startReview(q){
-  const ids=dueList().slice(0,150);
+  const ids=reviewList().slice(0,150);
   if(!ids.length){
     if(q.task)markTask(q.task);
     app.innerHTML=`<div class="card empty"><h2 style="margin-top:0">🎉 Hết thẻ đến hạn</h2><p class="muted">Không còn gì để ôn lúc này.${q.task?" Task hôm nay đã được đánh dấu xong.":""}</p><div class="acts"><sakuga-button variant="secondary" data-href="#/luyen">Luyện tập</sakuga-button><sakuga-button data-href="#/lotrinh">Về lộ trình</sakuga-button></div></div>`;return}
@@ -672,13 +795,13 @@ function startQuiz(list,mode,q){
   if(!list.length){app.innerHTML=`<div class="card empty">Không có câu hỏi. <a href="#/">Về Tiến độ</a></div>`;return}
   const its=shuffle(list.slice());
   const MT={go:"vi",jp:"ja"},m=q&&q.m?q.m:(mode==="review"?S.opt.revMode:"mc"),typed=MT[m]||false;
-  cur={mode,q,typed,queue:its.map(it=>makeQ(it,mode,typed)),total:its.length,first:{},wrong:[],done:0,t0:0,locked:false,snap:{}};
+  cur={mode,q,typed,queue:its.map(it=>makeQ(it,mode,typed)),total:its.length,first:{},wrong:[],done:0,t0:0,locked:false,snap:{},wrote:{},needSent:false};
   showQ();
 }
 function showQ(){
   const s=cur;if(!s)return;
   if(!s.queue.length)return finish();
-  const Q=s.queue[0];s.locked=false;s.t0=performance.now();
+  const Q=s.queue[0];s.locked=false;s.needSent=false;s.t0=performance.now();
   const answered=Object.keys(s.first).length;
   app.innerHTML=`<div class="qtop"><a href="#/" class="muted" style="text-decoration:none" title="Thoát">✕</a><div class="bar"><i style="width:${answered/s.total*100}%"></i></div>
     <span class="muted" style="font-variant-numeric:tabular-nums;font-size:13px">${answered}/${s.total}</span></div>
@@ -723,13 +846,19 @@ function settle(ok,el,typed){
     ${typed&&!ok&&firstTime&&typed.r.how!=="skip"?`<button class="ovr" id="ovr" title="Nếu ý bạn gõ cùng nghĩa, bấm để tính là đúng">Mình đúng mà</button>`:""}
     <button class="say" data-say="${esc(Q.sayText)}">🔊</button><sakuga-button id="nx">Tiếp ↵</sakuga-button>`;
   $("#nx").onclick=next;
+  // ngữ pháp: học (từ Kiến thức) thì luôn phải đặt câu; khi ôn thì đặt câu nếu sai hoặc mẫu chưa có câu nào
+  const needS=it.t==="g"&&!s.wrote[Q.id]&&(s.mode==="learn"||!ok||!((S.sent||{})[Q.id]||[]).length);
+  if(needS){s.needSent=true;const nx=$("#nx");nx.hidden=true;
+    fb.insertAdjacentHTML("afterend",`<div class="fbsent">${sentBox(Q.id,true)}</div>`);
+    wireSent(app,()=>{s.wrote[Q.id]=1;s.needSent=false;nx.hidden=false;const ii=app.querySelector(".fbsent input");if(ii){ii.disabled=true;ii.blur()}app.querySelector(".fbsent button[type=submit]").disabled=true});
+    setTimeout(()=>{const i=app.querySelector(".fbsent input");if(i)i.focus()},60)}
   const ov=$("#ovr");if(ov)ov.onclick=()=>{ // tự nhận đúng: hoàn tác chấm sai, chấm lại là đúng, bỏ câu hỏi lặp lại
     if(s.snap[Q.id])S.cards[Q.id]=s.snap[Q.id];else delete S.cards[Q.id];
     s.first[Q.id]=true;s.wrong=s.wrong.filter(x=>x!==Q.id);grade(Q.id,true,ms);
     const k=s.queue.indexOf(requeued);if(k>=0)s.queue.splice(k,1);
     fb.className="fb show ok";fb.querySelector("span").textContent="✓";ov.remove();fb.querySelectorAll(".x .muted").forEach(x=>x.remove());
     fb.querySelector(".x").insertAdjacentHTML("beforeend",`<div class="muted" style="font-size:13px">Đã tính là đúng.</div>`);fxAnswer(el,true)};
-  fxAnswer(el,ok);if(ok){say(Q.sayText);s.auto=setTimeout(next,typed?1800:1300)}
+  fxAnswer(el,ok);if(ok){say(Q.sayText);if(!needS)s.auto=setTimeout(next,typed?1800:1300)}
 }
 /* ---------- hiệu ứng anime (sakuga-vfx, MIT) ---------- */
 function fxAt(el,fx=.5,fy=.5){const F=window.SakugaFX;return F&&el?F.at(el,fx,fy):null}
@@ -748,12 +877,13 @@ function finish(){
   const s=cur,ids=Object.keys(s.first),okN=ids.filter(id=>s.first[id]).length,pct=Math.round(okN/ids.length*100);
   let marked=false;
   if(s.q&&s.q.task&&(pct>=80||s.mode==="review"))marked=markTask(s.q.task);
+  if(s.mode==="learn"&&s.q&&s.q.d&&s.q.l!=null&&pct>=80&&!S.learned[s.q.d+"|"+s.q.l]){S.learned[s.q.d+"|"+s.q.l]=Date.now();save()}
   const wl=s.wrong.map(id=>BY[id]);
   const retry=s.mode==="learn"&&s.q?`#/quiz?${new URLSearchParams(s.q).toString()}`:"#/review";
   app.innerHTML=`<section class="card res"><div class="muted">Đúng ngay lần đầu</div><div class="score" style="color:${pct>=80?"var(--ok)":pct>=60?"var(--warn)":"var(--bad)"}">${pct}%</div>
     <div class="muted">${okN}/${ids.length} câu${s.q&&s.q.task?(marked?" · ✓ đã đánh dấu task trong lộ trình":" · cần ≥80% để tự đánh dấu task"):""}</div>
     ${wl.length?`<ul>${wl.map(x=>`<li><b>${x.t==="w"?rt(x.jp,x.kana):esc(x.jp)}</b><span class="muted jp">${esc(x.kana||x.hv||"")}</span><span>${esc(x.vi)}</span></li>`).join("")}</ul>`:""}
-    <div class="acts">${s.mode==="learn"?`<sakuga-button variant="secondary" data-href="${retry}">Làm lại cả bài</sakuga-button>`:""}${dueList().length?`<sakuga-button variant="secondary" data-href="#/review">Ôn thẻ đến hạn (${dueList().length})</sakuga-button>`:""}
+    <div class="acts">${s.mode==="learn"?`<sakuga-button variant="secondary" data-href="${retry}">Làm lại cả bài</sakuga-button>`:""}${reviewList().length?`<sakuga-button variant="secondary" data-href="#/review">Ôn hôm nay (${reviewList().length})</sakuga-button>`:""}
     <sakuga-button variant="secondary" data-href="#/luyen">Luyện tập</sakuga-button>${s.q&&s.q.task?`<sakuga-button data-href="#/lotrinh">Về lộ trình</sakuga-button>`:""}</div></section>`;
   fxFinish(app.querySelector(".res .score"),pct);
   cur=null;
@@ -761,9 +891,9 @@ function finish(){
 document.addEventListener("keydown",e=>{
   if(!cur||(e.target.matches("input,select,textarea")&&!e.target.disabled)||e.ctrlKey||e.metaKey||e.altKey)return;
   if(!cur.locked&&/^[1-4]$/.test(e.key)){const b=app.querySelector(`.opt[data-i="${+e.key-1}"]`);if(b){e.preventDefault();answer(+e.key-1)}}
-  else if(cur.locked&&(e.key==="Enter"||e.key===" ")){e.preventDefault();next()}
+  else if(cur.locked&&!cur.needSent&&(e.key==="Enter"||e.key===" ")){e.preventDefault();next()}
 });
-route();
+render(); // lần đầu vẽ thẳng, không qua View Transition (có lúc bị bỏ qua khi vừa tải trang)
 })();
 </script>
 <script src="web/sakuga/button.js"></script>

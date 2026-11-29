@@ -97,7 +97,7 @@ def T(cat, text, mins, href=None):
     if href: t["link"] = href
     return t
 
-SRS = "Lặp cách quãng (SRS): ôn hết từ, kanji, ngữ pháp đến hạn trong tab Luyện tập"
+SRS = "Lặp cách quãng (SRS): ôn thẻ đến hạn + thẻ mới của các bài đã học (tab Luyện tập)"
 
 def jp_weekday(d, j, p):
     tasks = [T("JP", SRS, 15, link())]
@@ -124,17 +124,17 @@ def jp_weekday(d, j, p):
                            link(d=dk, l=l, t="k", a=ka, b=kb)))
         if j["grammar"]:
             gl = "; ".join(f"{pat} ({m})" for pat, m in j["grammar"])
-            tasks.append(T("JP", f"Ngữ pháp {tag}: {gl} — đọc phần 文法 trong {BOOK[dk]} + slide FLM, chép ví dụ, tự đặt 3 câu", 35, f"#/kienthuc?d={dk}&l={l}"))
+            tasks.append(T("JP", f"Ngữ pháp {tag}: {gl} — đọc phần 文法 trong {BOOK[dk]} + slide FLM, mỗi mẫu tự đặt câu ở tab Kiến thức (bắt buộc)", 35, f"#/kienthuc?d={dk}&l={l}"))
         elif dk == "S" and pi == 1:
-            tasks.append(T("JP", f"Ngữ pháp 初級 bài {l}: đọc phần 文法 trong sách đỏ, làm bài tập cuối bài", 35, f"#/kienthuc?d=S&l={l}" if l <= 14 else None))
+            tasks.append(T("JP", f"Ngữ pháp 初級 bài {l}: đọc phần 文法 trong sách đỏ, mỗi mẫu tự đặt câu ở tab Kiến thức, làm bài tập cuối bài", 35, f"#/kienthuc?d=S&l={l}" if l <= 14 else None))
         elif dk == "S":
             tasks.append(T("JP", f"Luyện 初級 bài {l}: hội thoại (会話) + bài tập trong sách, nghe CD bài {l}", 30))
         if "n3" in j:
             gl = "; ".join(f"#{i} {g[0]}" for i, g in j["n3"])
             tasks.append(T("JP", f"Ngữ pháp N3 bổ sung (file 01): {gl} — đọc ví dụ, tự đặt 2 câu/mẫu", 25))
-    listen = {1: "Shadowing 15′: câu ví dụ bài đang học trên web (nghe → nhại → ghi âm so sánh) + NHK 'Easy Japanese' 1 bài",
-              2: "Shadowing 15′: câu ví dụ bài đang học trên web + hội thoại CD sách vàng (nghe 1 lần, nhại 3 lần)",
-              3: "Choukai N3: 5 câu (Shin Kanzen Master / đề mẫu) + shadowing script câu sai"}[p]
+    listen = {1: "Shadowing 15′: audio/video sách đỏ bài đang học (app chia câu → nghe → nhại → ghi âm so sánh)",
+              2: "Shadowing 15′: audio/video hội thoại sách vàng bài đang học (nghe 1 lần, nhại 3 lần, ghi âm so sánh)",
+              3: "Choukai N3: 5 câu (Shin Kanzen Master / đề mẫu) + shadowing audio sách xanh bài đang học"}[p]
     sd, sl = (j["deck"], j["lesson"]) if "deck" in j else ("S", j["review"][0])
     shadow = f"#/shadow?d={sd}&l={sl}" if p < 3 or sd == "C" else None
     read = {1: "Đọc 1 truyện Tadoku level 0–1 (tadoku.org, miễn phí)",

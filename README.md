@@ -4,7 +4,7 @@
 
 | File | Dùng để |
 |---|---|
-| `on-tu.html` | **Mở hằng ngày** — một trang duy nhất, các tab chuyển ngay không tải lại: **Lộ trình** (tick task, % tiến độ, chuỗi ngày, điểm thi thử), **Kiến thức** (sách đỏ 初級 1–14, sách vàng 初中級 1–15, sách xanh 中級 1–5: ngữ pháp có giải thích + ví dụ, từ mới, kanji — `web/nguphap*.js`), **Tiến độ** (từng bài theo lộ trình), **Luyện tập** (từ đến hạn ôn lại, từ hay sai…), **Cài đặt** (sao lưu) |
+| `on-tu.html` | **Mở hằng ngày** — một trang duy nhất, các tab chuyển ngay không tải lại: **Lộ trình** (tick task, % tiến độ, chuỗi ngày, điểm thi thử), **Kiến thức** (sách đỏ 初級 1–14, sách vàng 初中級 1–15, sách xanh 中級 1–5: ngữ pháp có giải thích + ví dụ, từ mới, kanji — `web/nguphap*.js`), **Tiến độ** (từng bài theo lộ trình), **Luyện tập** (lặp cách quãng chỉ với kiến thức các bài đã học: thẻ đến hạn + tối đa 20 thẻ mới/ngày; thẻ ngữ pháp bắt buộc tự đặt câu), **Shadowing** (chỉ dùng audio/video sách Dekiru bạn thêm vào — lưu trong trình duyệt, tự chia câu theo khoảng lặng, phát từng câu, ghi âm so sánh), **Cài đặt** (sao lưu) |
 | | Kiểu làm bài: trắc nghiệm 4 đáp án, gõ nghĩa (Nhật → Việt, chấm cả từ đồng nghĩa), gõ tiếng Nhật (kana/kanji/romaji). Lặp lại ngắt quãng kiểu Anki (SM-2). Làm ≥80% thì task trong lộ trình tự được tick. `tracker.html`, `index.html` chỉ chuyển hướng tới đây |
 | `01_Kien-thuc-tieng-Nhat-N5-N4-N3.md` | Cấu trúc đề JLPT, giáo trình theo môn JPD, **ngữ pháp từng bài sách vàng / sách xanh**, 239 mẫu ngữ pháp JLPT N5–N3 |
 | `02_Kien-thuc-TOEIC-800.md` | Cấu trúc đề, mẹo từng Part, 20 chủ điểm ngữ pháp, phương pháp nghe/đọc, mốc điểm |
