@@ -18,7 +18,15 @@
 .les:hover{border-color:var(--accent)}
 .les b{display:block;font-size:14px}
 .les small{color:var(--mute);font-size:11.5px}
-.les .bar{height:4px;margin-top:6px}
+.les .bar{height:7px;margin-top:6px;border-width:1.5px}
+.les .st{display:inline-block;font-size:11px;font-weight:800;font-style:italic;padding:0 7px;border-radius:99px;margin-top:4px;background:var(--hair);color:var(--mute)}
+.les .when{display:block;font-size:10.5px;margin-top:2px}
+.les.done{border-color:var(--ok)}.les.done .st{background:var(--ok);color:#fff}
+.les.now{border:2.5px solid var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}.les.now .st{background:var(--accent);color:#fff}
+.les.late{border-color:var(--bad)}.les.late .st{background:var(--bad);color:#fff}
+.les.off{opacity:.75}
+.lessons{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))!important}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 -10px}.legend .les{padding:2px 10px;font-size:12px;font-weight:800;border-radius:99px}
 .fc{display:flex;gap:4px;align-items:flex-end;height:70px;padding:10px 16px 0}
 .fc div{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--mute)}
 .fc i{display:block;width:100%;max-width:34px;background:var(--accent);opacity:.75;border-radius:5px 5px 2px 2px;min-height:2px}
@@ -139,7 +147,7 @@ table.words .n{color:var(--mute);width:28px;font-size:12px;font-variant-numeric:
 <body>
 <div class="topbar"><div class="in">
   <a class="brand" href="#/lotrinh"><span class="dot"></span>N3 + TOEIC 800</a>
-  <nav class="nav"><a href="#/lotrinh" data-r="lotrinh">Lộ trình</a><a href="#/" data-r="home">Bài học</a><a href="#/review" data-r="review" title="Ôn tập SRS: từ đã học sẽ quay lại đúng lúc bạn sắp quên">Ôn tập<em class="badge" id="dueN" hidden></em></a><a href="#/luyen" data-r="luyen">Luyện tập</a><a href="#/caidat" data-r="caidat">Cài đặt</a></nav>
+  <nav class="nav"><a href="#/lotrinh" data-r="lotrinh">Lộ trình</a><a href="#/" data-r="home">Tiến độ</a><a href="#/luyen" data-r="luyen" title="Luyện tập: từ đến hạn ôn lại, từ hay sai, từ đã học">Luyện tập<em class="badge" id="dueN" hidden></em></a><a href="#/caidat" data-r="caidat">Cài đặt</a></nav>
 </div></div>
 <main class="wrap" id="app"></main>
 <script src="web/data.js"></script>
@@ -272,7 +280,7 @@ function selection(q){
 const lname=(d,l)=>(D.decks[d]||d)+" · "+(+l===0?"Kanji N5 bổ sung":"Bài "+l);
 let cur=null;
 function render(){
-  const {r,q}=parse(),tab={learn:"home",quiz:"home",practice:"luyen"}[r]||r;
+  const {r,q}=parse(),tab={learn:"home",quiz:"home",practice:"luyen",review:"luyen"}[r]||r;
   document.querySelectorAll(".nav a[data-r]").forEach(a=>a.classList.toggle("on",a.dataset.r===tab));
   const n=dueList().length,b=$("#dueN");if(b){b.hidden=!n;b.textContent=n>99?"99+":n}
   if(cur)clearTimeout(cur.auto);cur=null;window.scrollTo(0,0);
@@ -351,7 +359,7 @@ function viewMap(){
   });
   wk.innerHTML=[...new Set(LICH.map(r=>r.week))].map(w=>`<option value="${w}">Tuần ${w}</option>`).join("");
   wk.onchange=()=>$("#w"+wk.value).scrollIntoView({behavior:"smooth"});
-  const goToday=smooth=>{const el=$("#d"+today)||$("#d"+(today<LICH[0].date?LICH[0].date:LICH.at(-1).date));
+  const goToday=smooth=>{const el=$("#d"+today)||$("#d"+(today<LICH[0].date?LICH[0].date:LICH.at(-1).date));if(!el)return;
     el.classList.remove("collapsed");const y=el.getBoundingClientRect().top+scrollY-120;window.scrollTo({top:Math.max(0,y),behavior:smooth?"smooth":"auto"})};
   $("#goToday").onclick=()=>goToday(true);
   $("#toggle").onclick=e=>{hideDone=!hideDone;e.target.textContent=hideDone?"Hiện tất cả":"Thu gọn ngày đã xong";days()};
@@ -364,26 +372,44 @@ function viewMap(){
 }
 
 /* ---------- tổng quan ---------- */
+function lessonPlan(){ // (bộ sách, bài) -> các buổi trong lộ trình có nút "Học ▸"
+  const P={};
+  (window.LICH||[]).forEach(r=>r.tasks.forEach((t,i)=>{
+    const m=/learn\?d=(\w+)&l=(\d+)/.exec(t.link||"");if(!m)return;
+    (P[m[1]+"|"+m[2]]=P[m[1]+"|"+m[2]]||[]).push({date:r.date,key:r.date+"#"+i});
+  }));
+  return P;
+}
 function viewHome(){
-  const now=Date.now(),cards=S.cards,ids=Object.keys(cards).filter(id=>BY[id]);
-  const due=dueList(now).length, learned=ids.filter(id=>cards[id].reps>0).length, mature=ids.filter(id=>cards[id].ivl>=21).length;
-  const today=S.log[dkey()]||0;
-  const fc=[];for(let i=0;i<7;i++){const end=midnight(now)+(i+1)*DAY+3*36e5;const start=i?end-DAY:0;fc.push(ids.filter(id=>cards[id].due>start&&cards[id].due<=end).length)}
-  const mx=Math.max(1,...fc);
-  let h=`<section class="card hero"><div><h1>おかえり！ ${due?`Có <span style="color:var(--accent)">${due}</span> thẻ đến hạn`:"Không có thẻ nào đến hạn"}</h1>
-    <p class="muted">Học từ ở danh sách theo cách của bạn, rồi làm trắc nghiệm. Hệ thống tự hẹn ngày ôn lại (lặp lại ngắt quãng kiểu Anki).</p></div>
-    <div class="go">${due?`<sakuga-button data-href="#/review">Ôn tập ngay (${due})</sakuga-button>`:""}</div></section>
-    <div class="kpis"><div class="card kpi"><b>${due}</b><span>Đến hạn hôm nay</span></div><div class="card kpi"><b>${today}</b><span>Câu đã làm hôm nay</span></div>
-    <div class="card kpi"><b>${learned}</b><span>Đã thuộc (≥1 lần đúng)</span></div><div class="card kpi"><b>${mature}</b><span>Nhớ lâu (≥21 ngày)</span></div></div>
-    <h2>Lịch ôn 7 ngày tới</h2><div class="card"><div class="fc">${fc.map((n,i)=>`<div><span>${n||""}</span><i style="height:${n/mx*44}px"></i><span>${i===0?"Mai":"+"+(i+1)}</span></div>`).join("")}</div><div style="height:10px"></div></div>`;
+  loadT();
+  const P=lessonPlan(),today=dkey();
+  let nDone=0,nAll=0,curL=null,nextL=null;
+  const info=(d,l)=>{
+    const ss=P[d+"|"+l];if(!ss)return {st:"off",lab:"Ngoài lịch",pct:0,sub:""};
+    const dn=ss.filter(x=>T.done[x.key]).length,first=ss[0].date,last=ss.at(-1).date,pct=dn/ss.length*100;
+    const when=first===last?fmtD(first):fmtD(first)+"–"+fmtD(last);
+    let st,lab;
+    if(dn===ss.length){st="done";lab="Xong ✓"}
+    else if(today>last){st="late";lab="Còn nợ"}
+    else if(today>=first||dn>0){st="now";lab="Đang học"}
+    else {st="soon";lab="Sắp tới"}
+    return {st,lab,pct,sub:`${when} · ${dn}/${ss.length} buổi`,first};
+  };
+  let body="";
   for(const d of Object.keys(D.decks)){
-    const ls=[...new Set(ITEMS.filter(x=>x.d===d).map(x=>x.l))].sort((a,b)=>a-b);
-    h+=`<h2>${esc(D.decks[d])}</h2><section class="card deck"><div class="lessons">${ls.map(l=>{
-      const its=ITEMS.filter(x=>x.d===d&&x.l===l),n=its.filter(x=>cards[x.id]&&cards[x.id].reps>0).length,nw=its.filter(x=>x.t==="w").length,nk=its.length-nw;
-      return `<a class="les" href="#/learn?d=${d}&l=${l}"><b>${l===0?"N5 bổ sung":"Bài "+l}</b><small>${nw?nw+" từ":""}${nw&&nk?" · ":""}${nk?nk+" kanji":""}</small><div class="bar"><i style="width:${n/its.length*100}%"></i></div></a>`}).join("")}</div></section>`;
+    const ls=[...new Set(ITEMS.filter(x=>x.d===d).map(x=>x.l))].sort((x,y)=>x-y);
+    body+=`<h2>${esc(D.decks[d])}</h2><section class="card deck"><div class="lessons">${ls.map(l=>{
+      const its=ITEMS.filter(x=>x.d===d&&x.l===l),nw=its.filter(x=>x.t==="w").length,nk=its.length-nw,f=info(d,l);
+      if(f.st!=="off"){nAll++;if(f.st==="done")nDone++;if((f.st==="now"||f.st==="late")&&!curL)curL=[d,l];if(f.st==="soon"&&(!nextL||f.first<nextL[2]))nextL=[d,l,f.first]}
+      return `<a class="les ${f.st}" href="#/learn?d=${d}&l=${l}"><b>${l===0?"N5 bổ sung":"Bài "+l}</b><small>${nw?nw+" từ":""}${nw&&nk?" · ":""}${nk?nk+" kanji":""}</small>
+        <span class="st">${f.lab}</span>${f.sub?`<small class="when">${f.sub}</small>`:""}<div class="bar"><i style="width:${f.pct}%"></i></div></a>`}).join("")}</div></section>`;
   }
-  h+=`<p class="muted" style="font-size:12.5px;margin-top:18px">Dữ liệu: từ vựng 初級 theo Shiraori13/dekiru-nihongo, 初中級 theo rifatjp2002-art (nghĩa Việt bổ sung), Kanji theo slide FLM (JPD113–316), cách đọc đối chiếu JMdict/KANJIDIC2 (EDRDG, CC BY-SA).</p>`;
-  app.innerHTML=h;
+  const now=curL||nextL;
+  app.innerHTML=`<section class="card hero"><div><h1>${now?`${curL?"Đang học":"Sắp học"}: ${esc(lname(now[0],now[1]))}`:"Đã xong cả lộ trình 🎉"}</h1>
+    <p class="muted">Đã xong <b>${nDone}/${nAll}</b> bài theo lộ trình. Tiến độ tự cập nhật khi bạn tick task ở tab Lộ trình (hoặc làm bài ≥80%).</p></div>
+    ${now?`<div class="go"><sakuga-button data-href="#/learn?d=${now[0]}&l=${now[1]}">Mở bài này</sakuga-button></div>`:""}</section>
+    <div class="legend"><span class="les done">Xong</span><span class="les now">Đang học</span><span class="les late">Còn nợ</span><span class="les soon">Sắp tới</span></div>${body}
+    <p class="muted" style="font-size:12.5px;margin-top:18px">Dữ liệu: từ vựng 初級 theo Shiraori13/dekiru-nihongo, 初中級 theo rifatjp2002-art (nghĩa Việt bổ sung), Kanji theo slide FLM (JPD113–316), cách đọc đối chiếu JMdict/KANJIDIC2 (EDRDG, CC BY-SA).</p>`;
 }
 
 /* ---------- cài đặt ---------- */
@@ -408,7 +434,7 @@ function viewSettings(){
 }
 
 /* ---------- luyện tập ---------- */
-const PSRC={due:"Thẻ đến hạn",hard:"Từ hay sai",rand:"20 từ đã học (ngẫu nhiên)",all:"20 từ bất kỳ đã gặp"};
+const PSRC={due:"Từ đến hạn ôn lại",hard:"Từ hay sai",rand:"20 từ đã học (ngẫu nhiên)",all:"20 từ bất kỳ đã gặp"};
 function practiceList(src){
   const c=S.cards,seen=Object.keys(c).filter(id=>BY[id]);
   if(src==="due")return dueList();
@@ -418,7 +444,7 @@ function practiceList(src){
 }
 function viewPractice(){
   const MODES=[["mc","Trắc nghiệm","4 đáp án, phím 1–4"],["go","Gõ nghĩa","Nhật → Việt, chấm cả từ đồng nghĩa"],["jp","Gõ tiếng Nhật","Việt → Nhật, gõ kana / kanji / romaji"]];
-  let h=`<div class="lhead"><h1>Luyện tập</h1></div><p class="lead">Chọn nhóm từ rồi chọn kiểu làm bài. Muốn luyện theo bài thì vào <a href="#/" style="color:#fff">Bài học</a>.</p>`;
+  let h=`<div class="lhead"><h1>Luyện tập</h1></div><p class="lead">Chọn nhóm từ rồi chọn kiểu làm bài. Muốn luyện theo từng bài thì vào <a href="#/" style="color:#fff">Tiến độ</a> và mở bài đó.</p>`;
   for(const [src,name] of Object.entries(PSRC)){
     const n=practiceList(src).length;
     h+=`<section class="card prow"><div><b>${name}</b><small class="muted">${n?n+" từ":"Chưa có từ nào"}</small></div><div class="pm">${MODES.map(([m,t,d])=>
@@ -435,11 +461,11 @@ function startPractice(q){
 /* ---------- danh sách học ---------- */
 function viewLearn(q){
   const list=selection(q);
-  if(!list.length){app.innerHTML=`<div class="card empty">Không tìm thấy bài này. <a href="#/">Về tổng quan</a></div>`;return}
+  if(!list.length){app.innerHTML=`<div class="card empty">Không tìm thấy bài này. <a href="#/">Về Tiến độ</a></div>`;return}
   const w=list.filter(x=>x.t==="w"),k=list.filter(x=>x.t==="k");
   const qs=new URLSearchParams(q).toString();
   const range=q.a!=null?` · ${q.t==="k"?"kanji":"từ"} ${(+q.a||0)+1}–${(+q.a||0)+(q.t==="k"?k.length:w.length)}`:"";
-  let h=`<div class="lhead"><a href="#/" class="back">← Tổng quan</a><h1>${esc(lname(q.d,q.l))}${range}</h1>
+  let h=`<div class="lhead"><a href="#/" class="back">← Tiến độ</a><h1>${esc(lname(q.d,q.l))}${range}</h1>
     <span class="sp"><span class="pill">${w.length?w.length+" từ":""}${w.length&&k.length?" · ":""}${k.length?k.length+" kanji":""}</span></span></div>
     <p class="lead">Học theo cách của bạn (đọc, viết, nghe 🔊). Xong thì làm bài: <b>Trắc nghiệm</b>, <b>Gõ nghĩa</b> (Nhật → Việt, chấm cả từ đồng nghĩa) hoặc <b>Gõ tiếng Nhật</b> (Việt → Nhật, gõ kana/kanji/romaji).</p>`;
   if(w.length)h+=`<section class="card"><table class="words">${w.map((x,i)=>`<tr><td class="n">${i+1}</td><td class="w">${rt(x.jp,x.kana)}</td><td class="k">${esc(x.kana)}</td><td>${esc(x.vi)}</td><td style="width:36px"><button class="say" data-say="${esc(x.kana||x.jp)}" title="Nghe">🔊</button></td></tr>`).join("")}</table></section>`;
@@ -456,11 +482,11 @@ function startReview(q){
   const ids=dueList().slice(0,150);
   if(!ids.length){
     if(q.task)markTask(q.task);
-    app.innerHTML=`<div class="card empty"><h2 style="margin-top:0">🎉 Hết thẻ đến hạn</h2><p class="muted">Không còn gì để ôn lúc này.${q.task?" Task hôm nay đã được đánh dấu xong.":""}</p><div class="acts"><sakuga-button variant="secondary" data-href="#/">Tổng quan</sakuga-button><sakuga-button data-href="#/lotrinh">Về lộ trình</sakuga-button></div></div>`;return}
+    app.innerHTML=`<div class="card empty"><h2 style="margin-top:0">🎉 Hết thẻ đến hạn</h2><p class="muted">Không còn gì để ôn lúc này.${q.task?" Task hôm nay đã được đánh dấu xong.":""}</p><div class="acts"><sakuga-button variant="secondary" data-href="#/luyen">Luyện tập</sakuga-button><sakuga-button data-href="#/lotrinh">Về lộ trình</sakuga-button></div></div>`;return}
   startQuiz(ids.map(id=>BY[id]),"review",q);
 }
 function startQuiz(list,mode,q){
-  if(!list.length){app.innerHTML=`<div class="card empty">Không có câu hỏi. <a href="#/">Về tổng quan</a></div>`;return}
+  if(!list.length){app.innerHTML=`<div class="card empty">Không có câu hỏi. <a href="#/">Về Tiến độ</a></div>`;return}
   const its=shuffle(list.slice());
   const MT={go:"vi",jp:"ja"},m=q&&q.m?q.m:(mode==="review"?S.opt.revMode:"mc"),typed=MT[m]||false;
   cur={mode,q,typed,queue:its.map(it=>makeQ(it,mode,typed)),total:its.length,first:{},wrong:[],done:0,t0:0,locked:false,snap:{}};
@@ -545,7 +571,7 @@ function finish(){
     <div class="muted">${okN}/${ids.length} câu${s.q&&s.q.task?(marked?" · ✓ đã đánh dấu task trong lộ trình":" · cần ≥80% để tự đánh dấu task"):""}</div>
     ${wl.length?`<ul>${wl.map(x=>`<li><b>${x.t==="w"?rt(x.jp,x.kana):esc(x.jp)}</b><span class="muted jp">${esc(x.kana||x.hv||"")}</span><span>${esc(x.vi)}</span></li>`).join("")}</ul>`:""}
     <div class="acts">${s.mode==="learn"?`<sakuga-button variant="secondary" data-href="${retry}">Làm lại cả bài</sakuga-button>`:""}${dueList().length?`<sakuga-button variant="secondary" data-href="#/review">Ôn thẻ đến hạn (${dueList().length})</sakuga-button>`:""}
-    <sakuga-button variant="secondary" data-href="#/">Tổng quan</sakuga-button>${s.q&&s.q.task?`<sakuga-button data-href="#/lotrinh">Về lộ trình</sakuga-button>`:""}</div></section>`;
+    <sakuga-button variant="secondary" data-href="#/luyen">Luyện tập</sakuga-button>${s.q&&s.q.task?`<sakuga-button data-href="#/lotrinh">Về lộ trình</sakuga-button>`:""}</div></section>`;
   fxFinish(app.querySelector(".res .score"),pct);
   cur=null;
 }
