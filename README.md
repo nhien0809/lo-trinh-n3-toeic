@@ -43,4 +43,5 @@ node tools/web/build_bg.mjs     # (cần esbuild) three.js trong Downloads -> we
 - Từ vựng 初級: repo GitHub Shiraori13/dekiru-nihongo. Từ vựng 初中級: repo của rifatjp2002-art, nghĩa tiếng Việt dịch bổ sung.
 - Kanji theo bài + ngữ pháp sách vàng/xanh: slide JPD216/226/316 và bảng buổi học trên FLM (flm.fpt.edu.vn).
 - Từ vựng 中級 bài 1–5: lấy từ các từ ghép trong slide Kanji JPD316. Cách đọc kiểm tra bằng JMdict/KANJIDIC2 (EDRDG, CC BY-SA 4.0).
-- Nền động: three.js (MIT).
+- Nền: cảnh phố đêm tự vẽ bằng SVG (`web/scene.js`) + cánh hoa, đom đóm bằng three.js (MIT).
+- Nút và hiệu ứng anime: [Sakuga VFX](https://github.com/finktheartist/sakuga-vfx) (MIT), chép nguyên vào `web/sakuga/`.

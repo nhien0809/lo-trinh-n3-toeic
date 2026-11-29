@@ -14,7 +14,7 @@
 .deck{padding:16px;margin-bottom:12px}
 .deck h3{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:8px}
 .lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
-.les{display:block;text-align:left;padding:8px 10px;border-radius:10px;background:var(--card-solid);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.les{display:block;text-align:left;padding:8px 10px;border-radius:10px;background:var(--card-solid);border:1px solid var(--hair);text-decoration:none;color:var(--ink)}
 .les:hover{border-color:var(--accent)}
 .les b{display:block;font-size:14px}
 .les small{color:var(--mute);font-size:11.5px}
@@ -24,15 +24,21 @@
 .fc i{display:block;width:100%;max-width:34px;background:var(--accent);opacity:.75;border-radius:5px 5px 2px 2px;min-height:2px}
 /* learn */
 .lhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
-.lhead h1{font-size:20px;margin:0}
+.lhead h1{font-size:22px;margin:0;color:#fff;text-shadow:0 2px 0 var(--frame),0 0 14px rgba(20,16,60,.7)}
+.back{color:#fff;font-weight:800;text-decoration:none;background:var(--frame);padding:3px 12px;border-radius:99px;font-style:italic}
+.lead{color:#fff;text-shadow:0 1px 0 var(--frame),0 0 10px rgba(20,16,60,.8);margin-top:-6px}
+.hintkeys{text-align:center;font-size:12.5px;color:#fff;text-shadow:0 1px 0 var(--frame),0 0 8px rgba(20,16,60,.8)}
+.qtop>a,.qtop>span{color:#fff!important;text-shadow:0 1px 0 var(--frame)}
+.acts sakuga-button,.go sakuga-button,.stick sakuga-button{margin:6px}
 .lhead .sp{margin-left:auto;display:flex;gap:8px}
 table.words{width:100%;border-collapse:collapse}
-table.words td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.words td{padding:9px 12px;border-bottom:1px solid var(--hair);vertical-align:middle}
 table.words tr:last-child td{border-bottom:0}
 table.words .w{font-size:19px;font-family:var(--jpfont);white-space:nowrap}
 table.words .k{color:var(--mute);font-family:var(--jpfont);white-space:nowrap}
 table.words .n{color:var(--mute);width:28px;font-size:12px;font-variant-numeric:tabular-nums}
-.say{border:0;background:transparent;padding:4px 6px;color:var(--mute);border-radius:8px}
+.say{border:0;background:transparent;padding:4px 6px;color:var(--mute);border-radius:8px;box-shadow:none}
+.say:hover,.say:active{transform:none;box-shadow:none}
 .say:hover{color:var(--accent);background:var(--accent-soft)}
 .kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 .kc{padding:14px 16px}
@@ -51,13 +57,13 @@ table.words .n{color:var(--mute);width:28px;font-size:12px;font-variant-numeric:
 .prompt.vi{font-family:inherit;font-size:26px;font-weight:700}
 .rb{border-bottom:1.5px dotted color-mix(in srgb,var(--accent) 60%,transparent);cursor:help;outline:none}
 .rb:hover,.rb:focus{color:var(--accent)}
-.tip{position:fixed;z-index:60;pointer-events:none;background:var(--card-solid);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:10px;padding:6px 12px;text-align:center;max-width:280px}
+.tip{position:fixed;z-index:60;pointer-events:none;background:var(--card-solid);border:1px solid var(--hair);box-shadow:var(--shadow);border-radius:10px;padding:6px 12px;text-align:center;max-width:280px}
 .tip b{display:block;font-size:18px;font-weight:600}
 .tip span{display:block;font-size:12px;letter-spacing:.05em;color:var(--accent);font-weight:700}
 .hint{min-height:24px;color:var(--mute);font-family:var(--jpfont)}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
 .opt{text-align:left;padding:14px 14px;border-radius:12px;font-size:16px;display:flex;gap:10px;align-items:center;min-height:56px}
-.opt kbd{flex:none;width:22px;height:22px;border-radius:6px;border:1px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--mute);font-family:inherit}
+.opt kbd{flex:none;width:22px;height:22px;border-radius:6px;border:1px solid var(--hair);display:grid;place-items:center;font-size:12px;color:var(--mute);font-family:inherit}
 .opt.jpo{font-family:var(--jpfont);font-size:19px}
 .opt.right{background:var(--ok-soft);border-color:var(--ok)}
 .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
@@ -70,7 +76,7 @@ table.words .n{color:var(--mute);width:28px;font-size:12px;font-variant-numeric:
 .res{padding:24px;text-align:center}
 .res .score{font-size:56px;font-weight:800;letter-spacing:-.03em}
 .res ul{text-align:left;list-style:none;padding:0;margin:16px 0 0}
-.res li{padding:8px 0;border-top:1px solid var(--line);display:flex;gap:10px}
+.res li{padding:8px 0;border-top:1px solid var(--hair);display:flex;gap:10px}
 .res li b{font-family:var(--jpfont);min-width:120px}
 .acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}
 .empty{padding:28px;text-align:center}
@@ -223,7 +229,7 @@ function viewHome(){
   const mx=Math.max(1,...fc);
   let h=`<section class="card hero"><div><h1>おかえり！ ${due?`Có <span style="color:var(--accent)">${due}</span> thẻ đến hạn`:"Không có thẻ nào đến hạn"}</h1>
     <p class="muted">Học từ ở danh sách theo cách của bạn, rồi làm trắc nghiệm. Hệ thống tự hẹn ngày ôn lại (lặp lại ngắt quãng kiểu Anki).</p></div>
-    <div class="go">${due?`<a href="#/review"><button class="btn-p big">Ôn tập ngay (${due})</button></a>`:""}</div></section>
+    <div class="go">${due?`<sakuga-button data-href="#/review">Ôn tập ngay (${due})</sakuga-button>`:""}</div></section>
     <div class="kpis"><div class="card kpi"><b>${due}</b><span>Đến hạn hôm nay</span></div><div class="card kpi"><b>${today}</b><span>Câu đã làm hôm nay</span></div>
     <div class="card kpi"><b>${learned}</b><span>Đã thuộc (≥1 lần đúng)</span></div><div class="card kpi"><b>${mature}</b><span>Nhớ lâu (≥21 ngày)</span></div></div>
     <h2>Lịch ôn 7 ngày tới</h2><div class="card"><div class="fc">${fc.map((n,i)=>`<div><span>${n||""}</span><i style="height:${n/mx*44}px"></i><span>${i===0?"Mai":"+"+(i+1)}</span></div>`).join("")}</div><div style="height:10px"></div></div>`;
@@ -236,7 +242,7 @@ function viewHome(){
   h+=`<h2>Cài đặt & sao lưu</h2><section class="card set">
     <label><input type="checkbox" id="oK" ${S.opt.showKana?"checked":""}> Hiện cách đọc khi hỏi nghĩa</label>
     <label><input type="checkbox" id="oT" ${S.opt.tts?"checked":""}> Đọc phát âm (giọng máy)</label>
-    <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button id="exp">Xuất file sao lưu</button><label class="btn-g" style="border:1px solid var(--line);border-radius:10px;padding:7px 12px;cursor:pointer">Nhập file<input type="file" id="imp" accept=".json" hidden></label></span></section>
+    <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button id="exp">Xuất file sao lưu</button><label class="btn-g" style="border:1px solid var(--hair);border-radius:10px;padding:7px 12px;cursor:pointer">Nhập file<input type="file" id="imp" accept=".json" hidden></label></span></section>
     <p class="muted" style="font-size:12.5px;margin-top:18px">Dữ liệu: từ vựng 初級 theo Shiraori13/dekiru-nihongo, 初中級 theo rifatjp2002-art (nghĩa Việt bổ sung), Kanji theo slide JPD216/226/316 trên FLM, cách đọc đối chiếu JMdict/KANJIDIC2 (EDRDG, CC BY-SA). Tiến độ lưu trong trình duyệt này — nên xuất file sao lưu định kỳ.</p>`;
   app.innerHTML=h;
   $("#oK").onchange=e=>{S.opt.showKana=e.target.checked;save()};
@@ -256,14 +262,14 @@ function viewLearn(q){
   const w=list.filter(x=>x.t==="w"),k=list.filter(x=>x.t==="k");
   const qs=new URLSearchParams(q).toString();
   const range=q.a!=null?` · ${q.t==="k"?"kanji":"từ"} ${(+q.a||0)+1}–${(+q.a||0)+(q.t==="k"?k.length:w.length)}`:"";
-  let h=`<div class="lhead"><a href="#/" class="muted" style="text-decoration:none">← Tổng quan</a><h1>${esc(lname(q.d,q.l))}${range}</h1>
+  let h=`<div class="lhead"><a href="#/" class="back">← Tổng quan</a><h1>${esc(lname(q.d,q.l))}${range}</h1>
     <span class="sp"><span class="pill">${w.length?w.length+" từ":""}${w.length&&k.length?" · ":""}${k.length?k.length+" kanji":""}</span></span></div>
-    <p class="muted" style="margin-top:-6px">Học theo cách của bạn (đọc, viết, nghe 🔊). Xong thì bấm <b>Làm trắc nghiệm</b>.</p>`;
+    <p class="lead">Học theo cách của bạn (đọc, viết, nghe 🔊). Xong thì bấm <b>Làm trắc nghiệm</b>.</p>`;
   if(w.length)h+=`<section class="card"><table class="words">${w.map((x,i)=>`<tr><td class="n">${i+1}</td><td class="w">${rt(x.jp,x.kana)}</td><td class="k">${esc(x.kana)}</td><td>${esc(x.vi)}</td><td style="width:36px"><button class="say" data-say="${esc(x.kana||x.jp)}" title="Nghe">🔊</button></td></tr>`).join("")}</table></section>`;
   if(k.length)h+=`<h2>Kanji</h2><div class="kgrid">${k.map(x=>`<div class="card kc"><div style="display:flex;justify-content:space-between;align-items:start"><div class="ch">${esc(x.jp)}</div>${x.sup?`<span class="pill sup">N5 bổ sung</span>`:""}</div>
     <div class="hv">${esc(x.hv)}</div><div>${esc(x.vi)}</div><dl>${x.on?`<dt>On</dt><dd>${esc(x.on)}</dd>`:""}${x.kun?`<dt>Kun</dt><dd>${esc(x.kun)}</dd>`:""}
     ${(x.ex||[]).length?`<dt>Ví dụ</dt><dd>${x.ex.map(e=>esc(e[0])+(e[1]&&e[1]!==e[0]?`（${esc(e[1])}）`:"")).join("<br>")}</dd>`:""}</dl></div>`).join("")}</div>`;
-  h+=`<div class="stick"><a href="#/quiz?${qs}"><button class="btn-p big" style="box-shadow:var(--shadow)">Làm trắc nghiệm (${list.length} câu) →</button></a></div>`;
+  h+=`<div class="stick"><sakuga-button data-href="#/quiz?${qs}">Làm trắc nghiệm (${list.length} câu) →</sakuga-button></div>`;
   app.innerHTML=h;
 }
 
@@ -272,7 +278,7 @@ function startReview(q){
   const ids=dueList().slice(0,150);
   if(!ids.length){
     if(q.task)markTask(q.task);
-    app.innerHTML=`<div class="card empty"><h2 style="margin-top:0">🎉 Hết thẻ đến hạn</h2><p class="muted">Không còn gì để ôn lúc này.${q.task?" Task hôm nay đã được đánh dấu xong.":""}</p><div class="acts"><a href="#/"><button>Tổng quan</button></a><a href="tracker.html"><button class="btn-p">Về lộ trình</button></a></div></div>`;return}
+    app.innerHTML=`<div class="card empty"><h2 style="margin-top:0">🎉 Hết thẻ đến hạn</h2><p class="muted">Không còn gì để ôn lúc này.${q.task?" Task hôm nay đã được đánh dấu xong.":""}</p><div class="acts"><sakuga-button variant="secondary" data-href="#/">Tổng quan</sakuga-button><sakuga-button data-href="tracker.html">Về lộ trình</sakuga-button></div></div>`;return}
   startQuiz(ids.map(id=>BY[id]),"review",q);
 }
 function startQuiz(list,mode,q){
@@ -292,7 +298,7 @@ function showQ(){
     <div class="prompt ${Q.pv?"vi":""}">${Q.tipP?rt(Q.prompt,Q.kana):esc(Q.prompt)}</div><div class="hint">${esc(Q.hint)}</div>
     <div class="opts">${Q.opts.map((o,i)=>`<button class="opt ${Q.jpOpts?"jpo":""}" data-i="${i}"><kbd>${i+1}</kbd><span>${Q.tipO?rt(o):esc(o)}</span></button>`).join("")}</div>
     <div class="fb" id="fb"></div></section>
-    <p class="muted" style="text-align:center;font-size:12.5px">Phím 1–4 để chọn · Enter để sang câu tiếp</p>`;
+    <p class="hintkeys">Phím 1–4 để chọn · Enter để sang câu tiếp</p>`;
   app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.i));
 }
 function answer(i){
@@ -307,10 +313,19 @@ function answer(i){
     :`<b>${esc(it.jp)}</b> ${esc(it.hv)} — ${esc(it.vi)}<br><span class="muted jp">${esc([it.on,it.kun].filter(Boolean).join(" ／ "))}</span>`;
   const fb=$("#fb");fb.className="fb show "+(ok?"ok":"no");
   fb.innerHTML=`<span style="font-size:22px">${ok?"✓":"✗"}</span><div class="x">${info}${!ok?`<div class="muted" style="font-size:13px">Từ này sẽ được hỏi lại trong phiên.</div>`:""}</div>
-    <button class="say" data-say="${esc(Q.sayText)}">🔊</button><button class="btn-p" id="nx">Tiếp ↵</button>`;
+    <button class="say" data-say="${esc(Q.sayText)}">🔊</button><sakuga-button id="nx">Tiếp ↵</sakuga-button>`;
   $("#nx").onclick=next;
-  if(ok){say(Q.sayText);s.auto=setTimeout(next,1100)}else $("#nx").focus();
+  fxAnswer(app.querySelector(`.opt[data-i="${i}"]`),ok);if(ok){say(Q.sayText);s.auto=setTimeout(next,1300)}
 }
+/* ---------- hiệu ứng anime (sakuga-vfx, MIT) ---------- */
+function fxAt(el,fx=.5,fy=.5){const F=window.SakugaFX;return F&&el?F.at(el,fx,fy):null}
+function fxAnswer(el,ok){const F=window.SakugaFX,p=fxAt(el,.85,.2);if(!p)return;
+  if(ok){F.ticks(p.x,p.y,{n:3});F.kira(p.x+10,p.y-6);F.sfx("pon",p.x+16,p.y-26,{size:46,...F.hollow()})}
+  else{F.puff(p.x,p.y,{n:4,size:10})}}
+function fxFinish(el,pct){const F=window.SakugaFX,p=fxAt(el);if(!p)return;
+  if(pct>=80){F.burst(p.x,p.y,{r:70});F.shards&&F.shards(p.x,p.y);F.sfx("don",p.x+60,p.y-40,{size:80})}else F.puff(p.x,p.y,{n:5})}
+document.addEventListener("click",e=>{const b=e.target.closest("sakuga-button[data-href]");if(!b)return;
+  const go=b.dataset.href;setTimeout(()=>{if(go.startsWith("#"))location.hash=go.slice(1);else location.href=go},window.SakugaFX&&!window.SakugaFX.calm?420:0)});
 function next(){if(!cur)return;clearTimeout(cur.auto);showQ()}
 function markTask(task){
   try{const t=JSON.parse(localStorage.getItem(TKEY)||"{}");t.done=t.done||{};t.done[task]=true;localStorage.setItem(TKEY,JSON.stringify(t));return true}catch(e){return false}
@@ -324,8 +339,9 @@ function finish(){
   app.innerHTML=`<section class="card res"><div class="muted">Đúng ngay lần đầu</div><div class="score" style="color:${pct>=80?"var(--ok)":pct>=60?"var(--warn)":"var(--bad)"}">${pct}%</div>
     <div class="muted">${okN}/${ids.length} câu${s.q&&s.q.task?(marked?" · ✓ đã đánh dấu task trong lộ trình":" · cần ≥80% để tự đánh dấu task"):""}</div>
     ${wl.length?`<ul>${wl.map(x=>`<li><b>${x.t==="w"?rt(x.jp,x.kana):esc(x.jp)}</b><span class="muted jp">${esc(x.kana||x.hv||"")}</span><span>${esc(x.vi)}</span></li>`).join("")}</ul>`:""}
-    <div class="acts">${s.mode==="learn"?`<a href="${retry}"><button>Làm lại cả bài</button></a>`:""}${dueList().length?`<a href="#/review"><button>Ôn thẻ đến hạn (${dueList().length})</button></a>`:""}
-    <a href="#/"><button>Tổng quan</button></a>${s.q&&s.q.task?`<a href="tracker.html"><button class="btn-p">Về lộ trình</button></a>`:""}</div></section>`;
+    <div class="acts">${s.mode==="learn"?`<sakuga-button variant="secondary" data-href="${retry}">Làm lại cả bài</sakuga-button>`:""}${dueList().length?`<sakuga-button variant="secondary" data-href="#/review">Ôn thẻ đến hạn (${dueList().length})</sakuga-button>`:""}
+    <sakuga-button variant="secondary" data-href="#/">Tổng quan</sakuga-button>${s.q&&s.q.task?`<sakuga-button data-href="tracker.html">Về lộ trình</sakuga-button>`:""}</div></section>`;
+  fxFinish(app.querySelector(".res .score"),pct);
   cur=null;
 }
 document.addEventListener("keydown",e=>{
@@ -336,6 +352,8 @@ document.addEventListener("keydown",e=>{
 route();
 })();
 </script>
+<script src="web/sakuga/button.js"></script>
+<script src="web/scene.js"></script>
 <script src="web/bg.js" defer></script>
 </body>
 </html>

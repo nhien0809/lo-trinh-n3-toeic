@@ -11,12 +11,12 @@
 .head .bar{margin:12px 0 8px;height:10px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .row .muted{font-size:13.5px}
-.ctl{position:sticky;top:57px;z-index:5;padding:10px 0;display:flex;gap:8px;flex-wrap:wrap;background:linear-gradient(var(--bg) 70%,transparent)}
+.ctl{position:sticky;top:78px;z-index:5;padding:10px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .due{display:flex;align-items:center;gap:12px;padding:14px 18px;margin-bottom:14px;text-decoration:none;color:var(--ink)}
 .due b{font-size:22px;color:var(--accent);font-variant-numeric:tabular-nums}
 .due span{flex:1}
-.week{margin:30px 0 10px;font-weight:800;font-size:16px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
-.week small{font-weight:500;color:var(--mute);font-size:13px}
+.week{margin:34px 0 12px;font:italic 800 19px/1.3 var(--head);display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:#fff;text-shadow:0 2px 0 var(--frame),0 0 12px rgba(20,16,60,.7)}
+.week small{font:600 12.5px/1.3 var(--head);font-style:normal;color:var(--ink);background:var(--glass);border:2.5px solid var(--frame);border-radius:99px;padding:2px 10px;text-shadow:none}
 .day{padding:12px 16px;margin:10px 0;transition:border-color .2s}
 .day.today{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft),var(--shadow)}
 .dh{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;user-select:none}
@@ -27,7 +27,7 @@
 .day.done .dh b{color:var(--ok)}
 .note{font-size:13px;color:var(--mute);font-style:italic;margin-top:2px}
 ul{list-style:none;padding:0;margin:8px 0 0}
-li{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line);align-items:flex-start}
+li{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--hair);align-items:flex-start}
 li input{margin-top:3px;flex:none;width:18px;height:18px;accent-color:var(--ok);cursor:pointer}
 li label{flex:1;cursor:pointer}
 li.chk label{color:var(--mute);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mute) 50%,transparent)}
@@ -36,14 +36,15 @@ li.chk label{color:var(--mute);text-decoration:line-through;text-decoration-colo
 .EN{background:color-mix(in srgb,var(--en) 14%,transparent);color:var(--en)}
 .ADMIN{background:color-mix(in srgb,var(--ad) 14%,transparent);color:var(--ad)}
 .min{color:var(--mute);font-size:12px;white-space:nowrap;margin-top:2px}
-.go{flex:none;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--accent-ink);text-decoration:none;margin-top:-1px;white-space:nowrap}
-.go:hover{filter:brightness(1.06)}
+.go{flex:none;font-size:12.5px;font-weight:800;font-style:italic;padding:2px 11px;border-radius:99px;background:var(--accent);color:#fff;border:2.5px solid var(--frame);box-shadow:2px 3px 0 var(--soft);text-decoration:none;margin-top:-1px;white-space:nowrap;transition:transform .12s cubic-bezier(.3,1.6,.5,1)}
+.go:hover{transform:translate(-1px,-1px) rotate(-2deg)}
+.go:active{transform:translate(2px,3px) scale(1.05,.88);box-shadow:none}
 .collapsed ul,.collapsed .score{display:none}
 .score{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:13px}
 .score input{width:92px;padding:5px 8px}
 #scores{margin:10px 0}
 table{border-collapse:collapse;width:100%;font-size:13.5px}
-td,th{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left}
+td,th{border-bottom:1px solid var(--hair);padding:7px 10px;text-align:left}
 @media (max-width:560px){.ctl{top:96px}.min{display:none}}
 </style>
 </head>
@@ -61,7 +62,7 @@ td,th{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left}
   </section>
   <a class="card due" href="on-tu.html#/review" id="dueBox" hidden><b id="dueN">0</b><span>thẻ từ vựng đang đến hạn ôn</span><span class="go">Ôn ngay ▸</span></a>
   <div class="ctl">
-    <button id="goToday" class="btn-p">Đến hôm nay</button>
+    <sakuga-button id="goToday">Đến hôm nay</sakuga-button>
     <select id="wk" aria-label="Chọn tuần"></select>
     <button id="toggle">Thu gọn ngày đã xong</button>
     <button id="scoresBtn">Bảng điểm thi thử</button>
@@ -91,6 +92,9 @@ function dayHTML(r){
     (r.tasks.some(t=>/FULL TEST|half test|Thi thử JLPT/.test(t.text))?
      `<div class="score">Điểm: <input placeholder="TOEIC L" data-s="${r.date}|L" value="${S.scores[r.date+"|L"]||""}"><input placeholder="TOEIC R" data-s="${r.date}|R" value="${S.scores[r.date+"|R"]||""}"><input placeholder="JLPT /180" data-s="${r.date}|J" value="${S.scores[r.date+"|J"]||""}"></div>`:"")};
 }
+function fxTick(el){const F=window.SakugaFX;if(!F)return;const p=F.at(el);F.slash(p.x+6,p.y,{len:70,ang:-.6});F.ticks(p.x+4,p.y-6,{n:3});
+  F.sfx("zuza",p.x+46,p.y-22,{size:44,...F.dotted()});
+  const day=el.closest(".day");if(day&&[...day.querySelectorAll("input[type=checkbox]")].every(b=>b.checked)){const q=F.at(day.querySelector(".ring")||day);F.burst(q.x,q.y,{r:46});F.sfx("don",q.x-30,q.y-30,{size:60})}}
 function render(){
   m.innerHTML="";let cw=0;
   DATA.forEach(r=>{
@@ -115,7 +119,7 @@ function stats(){
   document.getElementById("dueBox").hidden=!due;document.getElementById("dueN").textContent=due;
 }
 m.addEventListener("change",e=>{
-  if(e.target.type==="checkbox"){if(e.target.checked)S.done[e.target.id]=true;else delete S.done[e.target.id];save();
+  if(e.target.type==="checkbox"){if(e.target.checked){S.done[e.target.id]=true;fxTick(e.target)}else delete S.done[e.target.id];save();
     const day=e.target.closest(".day"),r=DATA.find(x=>"d"+x.date===day.id),{all,html}=dayHTML(r);
     day.innerHTML=html;day.classList.toggle("done",all);day.querySelector(".dh").onclick=()=>day.classList.toggle("collapsed");stats()}
   if(e.target.dataset.s){S.scores[e.target.dataset.s]=e.target.value;save()}
@@ -136,6 +140,8 @@ window.addEventListener("storage",e=>{if(e.key===KEY||e.key===SKEY){load();rende
 render();
 requestAnimationFrame(()=>goToday(false));
 </script>
+<script src="web/sakuga/button.js"></script>
+<script src="web/scene.js"></script>
 <script src="web/bg.js" defer></script>
 </body>
 </html>

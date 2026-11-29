@@ -1,69 +1,95 @@
-/* Giao diện dùng chung: tracker.html + on-tu.html */
+/* Giao diện dùng chung (tracker.html + on-tu.html) — phong cách anime/manga:
+   giấy trắng, nét mực đậm, bóng đổ lệch kiểu cel, tím + hồng. Nút chính dùng <sakuga-button> (web/sakuga, MIT). */
+@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap");
 :root{
-  --bg:#f4f3ef; --bg2:#ebe9e2; --card:rgba(255,255,255,.78); --card-solid:#fff; --ink:#1b1b1f; --mute:#686870; --line:rgba(30,30,40,.10);
-  --accent:#d9465f; --accent-ink:#fff; --accent-soft:rgba(217,70,95,.10);
-  --jp:#d9465f; --en:#2f5bd3; --ad:#7a4fd6; --ok:#1f8a4c; --bad:#c43a3a; --warn:#b7791f;
-  --ok-soft:rgba(31,138,76,.12); --bad-soft:rgba(196,58,58,.12);
-  --today:rgba(217,70,95,.07);
-  --bg-wave:#7d8fd6; --bg-petal:#ef8aa6;
-  --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 24px rgba(20,20,40,.06);
-  --r:14px;
-  --jpfont:"Noto Sans JP","Yu Gothic UI","Yu Gothic","Meiryo","Hiragino Sans",sans-serif;
+  --bg:#f6f4ff; --bg2:#eeeaff; --card:#ffffff; --card-solid:#ffffff; --ink:#1d1a4a; --mute:#6f6a9e; --line:#1d1a4a;
+  --hair:rgba(29,26,74,.14); --soft:#b8b3ff; --pri:#8f8df7;
+  --accent:#ff5fa8; --accent-ink:#fff; --accent-soft:rgba(255,95,168,.13);
+  --jp:#ff5fa8; --en:#5b6cf0; --ad:#9a5cf0; --ok:#18a46b; --bad:#ef4565; --warn:#e8a317;
+  --ok-soft:#d9f7e9; --bad-soft:#ffe1e8; --today:#fff0f7;
+  --bg-wave:#a9a4ff; --bg-petal:#ff8cc4; --dots:rgba(29,26,74,.07);
+  --bw:3px; --shadow:6px 7px 0 var(--soft); --shadow-s:3px 4px 0 var(--soft);
+  --r:24px; --glass:rgba(250,248,255,.86); --frame:#16142b; --rim:rgba(255,255,255,.65);
+  --jpfont:"M PLUS Rounded 1c","Noto Sans JP","Yu Gothic UI","Meiryo",sans-serif;
+  --head:"Baloo 2","M PLUS Rounded 1c","Segoe UI",system-ui,sans-serif;
+  /* biến màu cho sakuga-vfx */
+  --sk-card:#fff; --sk-ink:#1d1a4a; --sk-soft:#b8b3ff; --sk-pri:#8f8df7; --sk-acc:#ff5fa8; --sk-dim:#8580b0;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0f1016; --bg2:#161823; --card:rgba(24,26,36,.78); --card-solid:#181a24; --ink:#ececf1; --mute:#9a9caa; --line:rgba(255,255,255,.08);
-  --accent:#ff7a93; --accent-ink:#1a0d11; --accent-soft:rgba(255,122,147,.12);
-  --jp:#ff7a93; --en:#7aa2ff; --ad:#b394ff; --ok:#4fd38a; --bad:#ff6b6b; --warn:#f0b450;
-  --ok-soft:rgba(79,211,138,.14); --bad-soft:rgba(255,107,107,.14); --today:rgba(255,122,147,.08);
-  --bg-wave:#4f63b8; --bg-petal:#ff7a93; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 30px rgba(0,0,0,.35);
+  --bg:#141230; --bg2:#1b1840; --card:#221f4d; --card-solid:#221f4d; --ink:#f1eeff; --mute:#aaa5d8; --line:#e9e5ff;
+  --hair:rgba(233,229,255,.14); --soft:#5a53c9; --pri:#9d9bff;
+  --accent:#ff74b6; --accent-ink:#1d1a4a; --accent-soft:rgba(255,116,182,.16);
+  --jp:#ff74b6; --en:#8d9bff; --ad:#c09bff; --ok:#43d398; --bad:#ff6b85; --warn:#ffc24d;
+  --ok-soft:rgba(67,211,152,.16); --bad-soft:rgba(255,107,133,.18); --today:rgba(255,116,182,.10);
+  --bg-wave:#6b63e6; --bg-petal:#ff74b6; --dots:rgba(233,229,255,.06);
+  --sk-card:#221f4d; --sk-ink:#f1eeff; --sk-soft:#5a53c9; --sk-pri:#9d9bff; --sk-acc:#ff74b6; --sk-dim:#aaa5d8; --sk-pri-ink:#f1eeff; --glass:rgba(26,24,58,.84); --frame:#0b0a18; --rim:rgba(200,190,255,.35);
   color-scheme:dark;
 }}
 :root[data-theme="dark"]{
-  --bg:#0f1016; --bg2:#161823; --card:rgba(24,26,36,.78); --card-solid:#181a24; --ink:#ececf1; --mute:#9a9caa; --line:rgba(255,255,255,.08);
-  --accent:#ff7a93; --accent-ink:#1a0d11; --accent-soft:rgba(255,122,147,.12);
-  --jp:#ff7a93; --en:#7aa2ff; --ad:#b394ff; --ok:#4fd38a; --bad:#ff6b6b; --warn:#f0b450;
-  --ok-soft:rgba(79,211,138,.14); --bad-soft:rgba(255,107,107,.14); --today:rgba(255,122,147,.08);
-  --bg-wave:#4f63b8; --bg-petal:#ff7a93; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 30px rgba(0,0,0,.35);
+  --bg:#141230; --bg2:#1b1840; --card:#221f4d; --card-solid:#221f4d; --ink:#f1eeff; --mute:#aaa5d8; --line:#e9e5ff;
+  --hair:rgba(233,229,255,.14); --soft:#5a53c9; --pri:#9d9bff;
+  --accent:#ff74b6; --accent-ink:#1d1a4a; --accent-soft:rgba(255,116,182,.16);
+  --jp:#ff74b6; --en:#8d9bff; --ad:#c09bff; --ok:#43d398; --bad:#ff6b85; --warn:#ffc24d;
+  --ok-soft:rgba(67,211,152,.16); --bad-soft:rgba(255,107,133,.18); --today:rgba(255,116,182,.10);
+  --bg-wave:#6b63e6; --bg-petal:#ff74b6; --dots:rgba(233,229,255,.06);
+  --sk-card:#221f4d; --sk-ink:#f1eeff; --sk-soft:#5a53c9; --sk-pri:#9d9bff; --sk-acc:#ff74b6; --sk-dim:#aaa5d8; --sk-pri-ink:#f1eeff; --glass:rgba(26,24,58,.84); --frame:#0b0a18; --rim:rgba(200,190,255,.35);
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-html{min-height:100%;background:radial-gradient(1200px 600px at 80% -10%,var(--accent-soft),transparent 60%),linear-gradient(var(--bg),var(--bg2));
-  background-attachment:fixed}
-body{margin:0;background:transparent;color:var(--ink);font:15px/1.55 "Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;min-height:100vh;overflow-x:hidden}
+/* nền giấy + chấm tram (screentone) kiểu manga */
+html{min-height:100%;background:linear-gradient(#121a3d,#4a4f8c 70%,#e7b9c9)}
+/* cảnh phố đêm (web/scene.js) + lớp three.js (web/bg.js) */
+#scene{position:fixed;inset:0;z-index:-2;pointer-events:none}
+#scene svg{width:100%;height:100%;display:block}
+#scene .star{animation:tw 3.6s ease-in-out infinite alternate}
+#scene .glow{animation:gl 2.8s ease-in-out infinite alternate}
+@keyframes tw{to{opacity:.15}}
+@keyframes gl{to{opacity:.65}}
+body{margin:0;background:transparent;color:var(--ink);font:500 15.5px/1.55 "Baloo 2","M PLUS Rounded 1c","Segoe UI",system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
 .jp{font-family:var(--jpfont)}
 a{color:var(--accent)}
-button,select,input{font:inherit;color:var(--ink);background:var(--card-solid);border:1px solid var(--line);border-radius:10px;padding:7px 12px}
-button{cursor:pointer;transition:transform .08s,background .15s,border-color .15s}
-button:hover{border-color:var(--accent)}
-button:active{transform:scale(.97)}
-button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.btn-p{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
-.btn-p:hover{filter:brightness(1.05);border-color:transparent}
+h1,h2,h3,.brand{font-family:var(--head);font-style:italic;font-weight:800;letter-spacing:-.01em}
+
+/* nút thường: viền mực + bóng lệch, bấm thì bẹp xuống như cel */
+button,select,input{font:inherit;color:var(--ink);background:var(--card-solid);border:var(--bw) solid var(--line);border-radius:12px;padding:7px 14px}
+button,select{font-weight:700;box-shadow:var(--shadow-s);transition:transform .12s cubic-bezier(.3,1.6,.5,1),box-shadow .12s}
+button{cursor:pointer}
+button:hover,select:hover{transform:translate(-1px,-1px) rotate(-.6deg);box-shadow:4px 5px 0 var(--soft)}
+button:active{transform:translate(3px,4px) scale(1.04,.9);box-shadow:0 0 0 var(--soft);transition-duration:.05s}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,.rb:focus-visible{outline:3px dashed var(--accent);outline-offset:3px}
+.btn-p{background:var(--accent);color:#fff;border-color:var(--line)}
 .btn-g{background:transparent}
-.card{background:var(--card);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);
-  border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
-.topbar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-  border-bottom:1px solid var(--line)}
-.topbar .in{max-width:920px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.brand{font-weight:800;letter-spacing:-.01em;font-size:17px;display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
-.brand .dot{width:22px;height:22px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
-.nav{display:flex;gap:4px;margin-left:auto}
-.nav a{padding:6px 12px;border-radius:99px;color:var(--mute);text-decoration:none;font-weight:600;font-size:14px}
-.nav a.on,.nav a:hover{background:var(--accent-soft);color:var(--accent)}
-.wrap{max-width:920px;margin:0 auto;padding:18px 16px 80px}
+sakuga-button{--sk-btn-line:var(--line)}
+
+/* khung kiểu tranh: viền mực đen bo tròn + viền sáng bên ngoài + kính mờ */
+.card{background:var(--glass);backdrop-filter:blur(12px) saturate(1.15);-webkit-backdrop-filter:blur(12px) saturate(1.15);
+  border:4px solid var(--frame);border-radius:var(--r);box-shadow:0 0 0 3px var(--rim),0 18px 40px rgba(10,8,40,.35)}
+.topbar{position:sticky;top:10px;z-index:10;max-width:940px;margin:10px auto 0;padding:0 12px}
+.topbar .in{background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:4px solid var(--frame);border-radius:22px;
+  box-shadow:0 0 0 3px var(--rim),0 10px 30px rgba(10,8,40,.35);padding:8px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-size:21px;display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink)}
+.brand .dot{width:26px;height:26px;border-radius:50%;background:var(--accent);border:var(--bw) solid var(--line);box-shadow:2px 3px 0 var(--soft);position:relative}
+.brand .dot::after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:#fff;top:3px;left:4px}
+.nav{display:flex;gap:6px;margin-left:auto}
+.nav a{padding:5px 13px;border-radius:99px;color:var(--ink);text-decoration:none;font-weight:800;font-size:14.5px;border:2.5px solid transparent;font-style:italic}
+.nav a:hover{border-color:var(--line)}
+.nav a.on{background:var(--pri);color:#fff;border-color:var(--line);box-shadow:2px 3px 0 var(--line)}
+.wrap{max-width:940px;margin:0 auto;padding:22px 16px 140px}
 .muted{color:var(--mute)}
-.pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
-.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--ok));width:0;transition:width .4s}
-.grid{display:grid;gap:12px}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;padding:1px 9px;border-radius:99px;background:var(--accent);color:#fff;border:2px solid var(--line);font-style:italic}
+.bar{height:14px;background:var(--card-solid);border:var(--bw) solid var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;transition:width .5s cubic-bezier(.3,1.5,.5,1);
+  background:repeating-linear-gradient(-45deg,var(--accent) 0 10px,color-mix(in srgb,var(--accent) 75%,#fff) 10px 20px);border-right:var(--bw) solid var(--line)}
+.grid{display:grid;gap:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 @media (max-width:640px){.kpis{grid-template-columns:1fr 1fr}}
-.kpi{padding:14px 16px}
-.kpi b{display:block;font-size:26px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.kpi span{color:var(--mute);font-size:13px}
-h2{font-size:18px;margin:26px 0 10px;letter-spacing:-.01em}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--card-solid);border:1px solid var(--line);box-shadow:var(--shadow);
-  padding:10px 16px;border-radius:12px;z-index:50;font-weight:600}
-@media (max-width:560px){.nav{margin-left:0;width:100%}.brand{font-size:16px}}
+.kpi{padding:12px 16px}
+.kpi b{display:block;font-family:var(--head);font-style:italic;font-size:32px;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--accent);-webkit-text-stroke:1px var(--line);paint-order:stroke fill}
+.kpi span{color:var(--mute);font-size:13px;font-weight:600}
+h2{font-size:21px;margin:30px 0 12px;display:flex;align-items:center;gap:10px;color:#fff;text-shadow:0 2px 0 var(--frame),0 0 12px rgba(20,16,60,.6)}
+h2::before{content:"";width:12px;height:22px;background:var(--accent);border:2.5px solid var(--line);border-radius:4px;transform:skew(-14deg)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) rotate(-1deg);background:var(--card-solid);border:var(--bw) solid var(--line);box-shadow:var(--shadow);
+  padding:10px 18px;border-radius:14px;z-index:50;font-weight:800;font-style:italic}
+@media (max-width:560px){.nav{margin-left:0;width:100%}.brand{font-size:19px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
