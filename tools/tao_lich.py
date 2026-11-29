@@ -48,7 +48,7 @@ for it in ITEMS:
 DECK_NAME = {"S": "初級", "SC": "初中級", "C": "中級"}
 BOOK = {"S": "sách đỏ", "SC": "sách vàng", "C": "sách xanh"}
 
-def link(**q): return "on-tu.html#/" + ("learn?" + urlencode(q) if q else "review")
+def link(**q): return "#/" + ("learn?" + urlencode(q) if q else "review")
 
 def study_days(w0, w1): return [d for d in DAYS if w0 <= week_of(d) <= w1 and is_study_weekday(d)]
 
@@ -267,8 +267,10 @@ jp = (head + "\n## 6. Ngữ pháp theo bài Dekiru (khớp task hằng ngày)\n"
 (ROOT / "01_Kien-thuc-tieng-Nhat-N5-N4-N3.md").write_text(jp, encoding="utf-8")
 
 # ---------- Tracker HTML ----------
-tpl = (ROOT / "tools" / "tracker_template.html").read_text(encoding="utf-8")
-(ROOT / "tracker.html").write_text(tpl.replace("/*__DATA__*/[]", json.dumps(rows, ensure_ascii=False)), encoding="utf-8")
+# Lịch nằm trong web/lich.js, hiển thị ở on-tu.html#/lotrinh (một trang duy nhất, chuyển tab không tải lại).
+(ROOT / "web" / "lich.js").write_text("window.LICH=" + json.dumps(rows, ensure_ascii=False) + ";\n", encoding="utf-8")
+# tracker.html chỉ chuyển hướng (giữ link cũ)
+(ROOT / "tracker.html").write_text((ROOT / "tools" / "tracker_template.html").read_text(encoding="utf-8"), encoding="utf-8")
 
 n_tasks = sum(len(r["tasks"]) for r in rows)
 print(f"OK: {len(rows)} ngày, {n_tasks} task, {DAYS[0]} -> {DAYS[-1]}")

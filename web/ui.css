@@ -84,13 +84,7 @@ sakuga-button{--sk-btn-line:var(--line)}
 ::view-transition-group(topbar),::view-transition-group(scene),::view-transition-group(bg3d){animation:none}
 ::view-transition-old(scene),::view-transition-new(scene),::view-transition-old(bg3d),::view-transition-new(bg3d){animation:none}
 ::view-transition-old(bg3d){display:none}
-::view-transition-old(root){animation:vt-out .16s ease-in both}
-::view-transition-new(root){animation:vt-in .26s cubic-bezier(.2,.9,.3,1.15) both}
-@keyframes vt-out{to{opacity:0;transform:translateY(-8px) scale(.99)}}
-@keyframes vt-in{from{opacity:0;transform:translateY(14px) scale(.985)}}
-.wrap>*{animation:pg-in .28s cubic-bezier(.2,.9,.3,1.1) both}
-@supports (view-transition-name:a){.wrap>*{animation:none}}
-@keyframes pg-in{from{opacity:0;transform:translateY(10px)}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.12s}
 .nav a{white-space:nowrap;padding:5px 12px;border-radius:99px;color:var(--ink);text-decoration:none;font-weight:800;font-size:14.5px;border:2.5px solid transparent;font-style:italic}
 .nav a:hover{border-color:var(--line)}
 .nav a.on{background:var(--pri);color:#fff;border-color:var(--line);box-shadow:2px 3px 0 var(--line)}

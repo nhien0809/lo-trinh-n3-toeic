@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ôn từ Dekiru</title>
+<title>Lộ trình N3 + TOEIC 800</title>
 <link rel="stylesheet" href="web/ui.css">
 <style>
 .hero{padding:20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
@@ -74,6 +74,47 @@ table.words .n{color:var(--mute);width:28px;font-size:12px;font-variant-numeric:
 .pbtn{padding:7px 14px;border-radius:99px;border:2.5px solid var(--line);background:var(--card-solid);color:var(--ink);text-decoration:none;font-weight:800;font-style:italic;font-size:14px;box-shadow:2px 3px 0 var(--line);transition:transform .12s}
 .pbtn:hover{transform:translateY(-2px);background:var(--pri);color:#fff}.pbtn:active{transform:translateY(1px);box-shadow:0 1px 0 var(--line)}
 .pbtn.off{opacity:.45;box-shadow:none}
+/* ---------- lộ trình (#/lotrinh) ---------- */
+.lt .head{padding:18px 20px;margin-bottom:14px}
+.lt .head h1{margin:0 0 4px;font-size:21px;letter-spacing:-.02em}
+.lt .head .bar{margin:12px 0 8px;height:10px}
+.lt .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lt .row .muted{font-size:13.5px}
+.lt .ctl{padding:4px 0 10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.lt .due{display:flex;align-items:center;gap:12px;padding:14px 18px;margin-bottom:14px;text-decoration:none;color:var(--ink)}
+.lt .due b{font-size:22px;color:var(--accent);font-variant-numeric:tabular-nums}
+.lt .due span{flex:1}
+.lt .week{margin:34px 0 12px;font:italic 800 19px/1.3 var(--head);display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:#fff;text-shadow:0 2px 0 var(--frame),0 0 12px rgba(20,16,60,.7)}
+.lt .week small{font:600 12.5px/1.3 var(--head);font-style:normal;color:var(--ink);background:var(--glass);border:2.5px solid var(--frame);border-radius:99px;padding:2px 10px;text-shadow:none}
+.lt .day{padding:12px 16px;margin:10px 0;transition:border-color .2s}
+.lt .day.today{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft),var(--shadow)}
+.lt .dh{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.lt .dh b{font-size:15px}
+.lt .dh .tday{color:#fff;margin-left:6px;font-size:12px}
+.lt .dh .cnt{color:var(--mute);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums;display:flex;gap:8px;align-items:center}
+.lt .ring{width:22px;height:22px}
+.lt .day.done .dh b{color:var(--ok)}
+.lt .note{font-size:13px;color:var(--mute);font-style:italic;margin-top:2px}
+.lt ul{list-style:none;padding:0;margin:8px 0 0}
+.lt li{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--hair);align-items:flex-start}
+.lt li input{margin-top:3px;flex:none;width:18px;height:18px;accent-color:var(--ok);cursor:pointer}
+.lt li label{flex:1;cursor:pointer}
+.lt li.chk label{color:var(--mute);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mute) 50%,transparent)}
+.lt .tag{flex:none;font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 6px;margin-top:2px;letter-spacing:.03em}
+.lt .JP{background:color-mix(in srgb,var(--jp) 14%,transparent);color:var(--jp)}
+.lt .EN{background:color-mix(in srgb,var(--en) 14%,transparent);color:var(--en)}
+.lt .ADMIN{background:color-mix(in srgb,var(--ad) 14%,transparent);color:var(--ad)}
+.lt .min{color:var(--mute);font-size:12px;white-space:nowrap;margin-top:2px}
+.tgo{flex:none;font-size:12.5px;font-weight:800;font-style:italic;padding:2px 11px;border-radius:99px;background:var(--accent);color:#fff;border:2.5px solid var(--frame);box-shadow:2px 3px 0 var(--soft);text-decoration:none;margin-top:-1px;white-space:nowrap;transition:transform .12s cubic-bezier(.3,1.6,.5,1)}
+.tgo:hover{transform:translate(-1px,-1px) rotate(-2deg)}
+.tgo:active{transform:translate(2px,3px) scale(1.05,.88);box-shadow:none}
+.lt .collapsed ul,.lt .collapsed .tsc{display:none}
+.lt .tsc{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:13px}
+.lt .tsc input{width:92px;padding:5px 8px}
+.lt #scores{margin:10px 0}
+.lt table{border-collapse:collapse;width:100%;font-size:13.5px}
+.lt td,.lt th{border-bottom:1px solid var(--hair);padding:7px 10px;text-align:left}
+@media (max-width:760px){.lt .min{display:none}}
 .typein{display:flex;gap:10px;margin-top:18px}
 .typein input{flex:1;font-size:18px;padding:12px 14px;border-radius:14px;min-width:0}
 .typein input.right{background:var(--ok-soft);border-color:var(--ok)}.typein input.wrong{background:var(--bad-soft);border-color:var(--bad)}
@@ -97,12 +138,12 @@ table.words .n{color:var(--mute);width:28px;font-size:12px;font-variant-numeric:
 </head>
 <body>
 <div class="topbar"><div class="in">
-  <a class="brand" href="#/"><span class="dot"></span>Ôn từ Dekiru</a>
-  <nav class="nav"><a href="tracker.html" data-r="map">Lộ trình</a><a href="#/" data-r="home">Bài học</a><a href="#/review" data-r="review">Ôn tập<em class="badge" id="dueN" hidden></em></a><a href="#/luyen" data-r="luyen">Luyện tập</a><a href="#/caidat" data-r="caidat">Cài đặt</a></nav>
+  <a class="brand" href="#/lotrinh"><span class="dot"></span>N3 + TOEIC 800</a>
+  <nav class="nav"><a href="#/lotrinh" data-r="lotrinh">Lộ trình</a><a href="#/" data-r="home">Bài học</a><a href="#/review" data-r="review" title="Ôn tập SRS: từ đã học sẽ quay lại đúng lúc bạn sắp quên">Ôn tập<em class="badge" id="dueN" hidden></em></a><a href="#/luyen" data-r="luyen">Luyện tập</a><a href="#/caidat" data-r="caidat">Cài đặt</a></nav>
 </div></div>
 <main class="wrap" id="app"></main>
-<script type="speculationrules">{"prerender":[{"source":"list","urls":["tracker.html"],"eagerness":"moderate"}]}</script>
 <script src="web/data.js"></script>
+<script src="web/lich.js"></script>
 <script src="web/judge.js"></script>
 <script>
 (()=>{
@@ -241,6 +282,7 @@ function render(){
   if(r==="luyen")return viewPractice();
   if(r==="practice")return startPractice(q);
   if(r==="caidat")return viewSettings();
+  if(r==="lotrinh")return viewMap();
   viewHome();
 }
 function route(){ // chuyển trang trong app bằng View Transitions (nếu trình duyệt hỗ trợ)
@@ -248,6 +290,78 @@ function route(){ // chuyển trang trong app bằng View Transitions (nếu tr�
   else render();
 }
 window.addEventListener("hashchange",route);
+
+/* ---------- lộ trình (#/lotrinh) ---------- */
+const LICH=window.LICH||[];
+let T={done:{},scores:{}},hideDone=false;
+function loadT(){T={done:{},scores:{}};try{T=Object.assign(T,JSON.parse(localStorage.getItem(TKEY)||"{}"))}catch(e){}}
+const saveT=()=>{try{localStorage.setItem(TKEY,JSON.stringify(T))}catch(e){}};
+const fmtD=d=>{const[y,mo,da]=d.split("-");return `${da}/${mo}`};
+const ring=(n,t)=>{const r=9,c=2*Math.PI*r,p=t?n/t:0;return `<svg class="ring" viewBox="0 0 22 22"><circle cx="11" cy="11" r="${r}" fill="none" stroke="var(--line)" stroke-width="3"/><circle cx="11" cy="11" r="${r}" fill="none" stroke="${p>=1?"var(--ok)":"var(--accent)"}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${c*p} ${c}" transform="rotate(-90 11 11)"/></svg>`};
+function dayHTML(r,today){
+  const keys=r.tasks.map((_,i)=>r.date+"#"+i), nd=keys.filter(k=>T.done[k]).length, all=nd===keys.length;
+  return {all,html:`<div class="dh"><b>${r.thu} · ${fmtD(r.date)}${r.date===today?`<span class="pill tday">HÔM NAY</span>`:""}</b><span class="cnt">${nd}/${keys.length} · ~${r.total}′ ${ring(nd,keys.length)}</span></div>`+
+    (r.note?`<div class="note">${r.note}</div>`:"")+
+    `<ul>${r.tasks.map((t,i)=>`<li class="${T.done[keys[i]]?"chk":""}"><input type="checkbox" id="${keys[i]}" ${T.done[keys[i]]?"checked":""}>`+
+    `<span class="tag ${t.cat}">${t.cat==="ADMIN"?"!":t.cat}</span><label for="${keys[i]}">${t.text}</label>`+
+    (t.link?`<a class="tgo" href="${t.link.replace(/^on-tu\.html/,"")}">${/review/.test(t.link)?"Ôn ▸":"Học ▸"}</a>`:"")+`<span class="min">${t.min}′</span></li>`).join("")}</ul>`+
+    (r.tasks.some(t=>/FULL TEST|half test|Thi thử JLPT/.test(t.text))?
+     `<div class="tsc">Điểm: <input placeholder="TOEIC L" data-s="${r.date}|L" value="${esc(T.scores[r.date+"|L"]||"")}"><input placeholder="TOEIC R" data-s="${r.date}|R" value="${esc(T.scores[r.date+"|R"]||"")}"><input placeholder="JLPT /180" data-s="${r.date}|J" value="${esc(T.scores[r.date+"|J"]||"")}"></div>`:"")};
+}
+function fxTick(el){const F=window.SakugaFX;if(!F)return;const p=F.at(el);F.slash(p.x+6,p.y,{len:70,ang:-.6});F.ticks(p.x+4,p.y-6,{n:3});
+  F.sfx("zuza",p.x+46,p.y-22,{size:44,...F.dotted()});
+  const day=el.closest(".day");if(day&&[...day.querySelectorAll("input[type=checkbox]")].every(b=>b.checked)){const q=F.at(day.querySelector(".ring")||day);F.burst(q.x,q.y,{r:46});F.sfx("don",q.x-30,q.y-30,{size:60})}}
+function viewMap(){
+  loadT();
+  const today=dkey();
+  if(!LICH.length){app.innerHTML=`<div class="card empty">Thiếu file web/lich.js — chạy <code>python tools/tao_lich.py</code>.</div>`;return}
+  app.innerHTML=`<div class="lt"><section class="card head">
+    <h1>4 tháng · できる日本語 → N3 &amp; TOEIC 800</h1>
+    <div class="muted" style="font-size:13.5px">Sách đỏ 初級 → sách vàng 初中級 → sách xanh 中級. Task có nút <b style="color:var(--accent)">Học ▸</b> mở đúng đoạn từ cần học; làm bài ≥80% sẽ tự tick.</div>
+    <div class="bar"><i id="pb"></i></div>
+    <div class="row"><span class="muted" id="st"></span><span class="muted" id="streak"></span></div></section>
+  <a class="card due" href="#/review" id="dueBox" hidden><b id="dueBoxN">0</b><span>thẻ đến hạn ôn tập (SRS) — từ đã học đến lúc cần nhắc lại</span><span class="tgo">Ôn ngay ▸</span></a>
+  <div class="ctl"><sakuga-button id="goToday">Đến hôm nay</sakuga-button><select id="wk" aria-label="Chọn tuần"></select>
+    <button id="toggle">${hideDone?"Hiện tất cả":"Thu gọn ngày đã xong"}</button><button id="scoresBtn">Bảng điểm thi thử</button></div>
+  <div id="scores" class="card" hidden></div><div id="m"></div></div>`;
+  const m=$("#m"),wk=$("#wk");
+  function days(){
+    let cw=0,h="";
+    LICH.forEach(r=>{
+      if(r.week!==cw){cw=r.week;h+=`<div class="week" id="w${cw}">Tuần ${cw} <small>${r.phase}</small></div>`}
+      const {all,html}=dayHTML(r,today);
+      h+=`<section class="card day${r.date===today?" today":""}${all?" done":""}${(hideDone&&all)||(r.date<today&&all)?" collapsed":""}" id="d${r.date}">${html}</section>`;
+    });
+    m.innerHTML=h;stats();
+  }
+  function stats(){
+    let tot=0,dn=0;LICH.forEach(r=>r.tasks.forEach((_,i)=>{tot++;if(T.done[r.date+"#"+i])dn++}));
+    $("#pb").style.width=(dn/tot*100)+"%";
+    $("#st").textContent=`${dn}/${tot} task · ${(dn/tot*100).toFixed(1)}% · còn ${LICH.filter(r=>r.date>=today).length} ngày`;
+    let s=0;for(const r of [...LICH].reverse()){if(r.date>today)continue;const ok=r.tasks.every((_,i)=>T.done[r.date+"#"+i]);if(ok)s++;else if(r.date!==today)break}
+    $("#streak").textContent=`· 🔥 chuỗi ${s} ngày`;
+    const due=dueList().length;$("#dueBox").hidden=!due;$("#dueBoxN").textContent=due;
+  }
+  m.addEventListener("click",e=>{const h=e.target.closest(".dh");if(h)h.parentElement.classList.toggle("collapsed")});
+  m.addEventListener("change",e=>{
+    if(e.target.type==="checkbox"){if(e.target.checked){T.done[e.target.id]=true;fxTick(e.target)}else delete T.done[e.target.id];saveT();
+      const day=e.target.closest(".day"),r=LICH.find(x=>"d"+x.date===day.id),{all,html}=dayHTML(r,today);
+      day.innerHTML=html;day.classList.toggle("done",all);stats()}
+    if(e.target.dataset.s){T.scores[e.target.dataset.s]=e.target.value;saveT()}
+  });
+  wk.innerHTML=[...new Set(LICH.map(r=>r.week))].map(w=>`<option value="${w}">Tuần ${w}</option>`).join("");
+  wk.onchange=()=>$("#w"+wk.value).scrollIntoView({behavior:"smooth"});
+  const goToday=smooth=>{const el=$("#d"+today)||$("#d"+(today<LICH[0].date?LICH[0].date:LICH.at(-1).date));
+    el.classList.remove("collapsed");const y=el.getBoundingClientRect().top+scrollY-120;window.scrollTo({top:Math.max(0,y),behavior:smooth?"smooth":"auto"})};
+  $("#goToday").onclick=()=>goToday(true);
+  $("#toggle").onclick=e=>{hideDone=!hideDone;e.target.textContent=hideDone?"Hiện tất cả":"Thu gọn ngày đã xong";days()};
+  $("#scoresBtn").onclick=()=>{const b=$("#scores");b.hidden=!b.hidden;if(b.hidden)return;
+    const rows=Object.keys(T.scores).map(k=>k.split("|")[0]).filter((v,i,a)=>a.indexOf(v)===i).sort();
+    b.innerHTML=rows.length?`<table><tr><th>Ngày</th><th>TOEIC L</th><th>TOEIC R</th><th>Tổng</th><th>JLPT</th></tr>${rows.map(d=>{const L=+T.scores[d+"|L"]||0,R=+T.scores[d+"|R"]||0;
+    return `<tr><td>${fmtD(d)}</td><td>${L||""}</td><td>${R||""}</td><td>${L+R||""}</td><td>${esc(T.scores[d+"|J"]||"")}</td></tr>`}).join("")}</table>`:`<p style="padding:0 14px">Chưa có điểm. Nhập điểm ở các ngày thi thử (thứ 7).</p>`};
+  days();
+  requestAnimationFrame(()=>goToday(false));
+}
 
 /* ---------- tổng quan ---------- */
 function viewHome(){
@@ -342,7 +456,7 @@ function startReview(q){
   const ids=dueList().slice(0,150);
   if(!ids.length){
     if(q.task)markTask(q.task);
-    app.innerHTML=`<div class="card empty"><h2 style="margin-top:0">🎉 Hết thẻ đến hạn</h2><p class="muted">Không còn gì để ôn lúc này.${q.task?" Task hôm nay đã được đánh dấu xong.":""}</p><div class="acts"><sakuga-button variant="secondary" data-href="#/">Tổng quan</sakuga-button><sakuga-button data-href="tracker.html">Về lộ trình</sakuga-button></div></div>`;return}
+    app.innerHTML=`<div class="card empty"><h2 style="margin-top:0">🎉 Hết thẻ đến hạn</h2><p class="muted">Không còn gì để ôn lúc này.${q.task?" Task hôm nay đã được đánh dấu xong.":""}</p><div class="acts"><sakuga-button variant="secondary" data-href="#/">Tổng quan</sakuga-button><sakuga-button data-href="#/lotrinh">Về lộ trình</sakuga-button></div></div>`;return}
   startQuiz(ids.map(id=>BY[id]),"review",q);
 }
 function startQuiz(list,mode,q){
@@ -431,7 +545,7 @@ function finish(){
     <div class="muted">${okN}/${ids.length} câu${s.q&&s.q.task?(marked?" · ✓ đã đánh dấu task trong lộ trình":" · cần ≥80% để tự đánh dấu task"):""}</div>
     ${wl.length?`<ul>${wl.map(x=>`<li><b>${x.t==="w"?rt(x.jp,x.kana):esc(x.jp)}</b><span class="muted jp">${esc(x.kana||x.hv||"")}</span><span>${esc(x.vi)}</span></li>`).join("")}</ul>`:""}
     <div class="acts">${s.mode==="learn"?`<sakuga-button variant="secondary" data-href="${retry}">Làm lại cả bài</sakuga-button>`:""}${dueList().length?`<sakuga-button variant="secondary" data-href="#/review">Ôn thẻ đến hạn (${dueList().length})</sakuga-button>`:""}
-    <sakuga-button variant="secondary" data-href="#/">Tổng quan</sakuga-button>${s.q&&s.q.task?`<sakuga-button data-href="tracker.html">Về lộ trình</sakuga-button>`:""}</div></section>`;
+    <sakuga-button variant="secondary" data-href="#/">Tổng quan</sakuga-button>${s.q&&s.q.task?`<sakuga-button data-href="#/lotrinh">Về lộ trình</sakuga-button>`:""}</div></section>`;
   fxFinish(app.querySelector(".res .score"),pct);
   cur=null;
 }

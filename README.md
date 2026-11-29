@@ -4,8 +4,8 @@
 
 | File | Dùng để |
 |---|---|
-| `tracker.html` | **Mở hằng ngày** (nhấp đúp, mở bằng Chrome/Edge): tick task, % tiến độ, chuỗi ngày, điểm thi thử. Task từ vựng/kanji có nút **Học ▸** / **Ôn ▸** nhảy sang trang ôn từ |
-| `on-tu.html` | **Web ôn từ**: danh sách từ + kanji theo bài Dekiru, trắc nghiệm 4 đáp án, gõ nghĩa (Nhật → Việt, chấm cả từ đồng nghĩa), gõ tiếng Nhật (kana/kanji/romaji), trang Luyện tập (thẻ đến hạn, từ hay sai…), lặp lại ngắt quãng kiểu Anki (SM-2). Làm ≥80% thì task trong tracker tự được tick |
+| `on-tu.html` | **Mở hằng ngày** — một trang duy nhất, các tab chuyển ngay không tải lại: **Lộ trình** (tick task, % tiến độ, chuỗi ngày, điểm thi thử), **Bài học** (từ + kanji theo bài Dekiru), **Ôn tập** (thẻ SRS đến hạn), **Luyện tập**, **Cài đặt** (sao lưu) |
+| | Kiểu làm bài: trắc nghiệm 4 đáp án, gõ nghĩa (Nhật → Việt, chấm cả từ đồng nghĩa), gõ tiếng Nhật (kana/kanji/romaji). Lặp lại ngắt quãng kiểu Anki (SM-2). Làm ≥80% thì task trong lộ trình tự được tick. `tracker.html`, `index.html` chỉ chuyển hướng tới đây |
 | `01_Kien-thuc-tieng-Nhat-N5-N4-N3.md` | Cấu trúc đề JLPT, giáo trình theo môn JPD, **ngữ pháp từng bài sách vàng / sách xanh**, 239 mẫu ngữ pháp JLPT N5–N3 |
 | `02_Kien-thuc-TOEIC-800.md` | Cấu trúc đề, mẹo từng Part, 20 chủ điểm ngữ pháp, phương pháp nghe/đọc, mốc điểm |
 | `03_Lich-hoc-hang-ngay-4-thang.md` | Toàn bộ lịch dạng checklist để in hoặc đọc |
@@ -34,7 +34,7 @@
 ## Sinh lại
 ```
 python tools/build_data.py      # tools/sources + *.tsv  ->  web/data.js
-python tools/tao_lich.py        # lịch -> tracker.html, 03_..., lich-hoc.csv, 01_...
+python tools/tao_lich.py        # lịch -> web/lich.js, 03_..., lich-hoc.csv, 01_...
 node tools/web/build_bg.mjs     # (cần esbuild) three.js trong Downloads -> web/bg.js
 ```
 Đổi ngày bắt đầu: `python tools/tao_lich.py 2026-12-07`. Sửa nghĩa tiếng Việt trong `tools/vocab_*_vi.tsv`, `tools/kanji_meaning_vi.tsv`, rồi chạy lại hai lệnh đầu.
