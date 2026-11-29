@@ -123,6 +123,11 @@ table.words .n{color:var(--mute);width:28px;font-size:12px;font-variant-numeric:
 .lt table{border-collapse:collapse;width:100%;font-size:13.5px}
 .lt td,.lt th{border-bottom:1px solid var(--hair);padding:7px 10px;text-align:left}
 @media (max-width:760px){.lt .min{display:none}}
+.kbooks{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.kbooks a{padding:6px 14px;border-radius:99px;border:2.5px solid var(--frame);background:var(--glass);color:var(--ink);text-decoration:none;font-weight:800;font-style:italic}
+.kbooks a .jp{font-style:normal;font-size:12.5px;opacity:.75}
+.kbooks a.on.bS{background:#e8506e;color:#fff}.kbooks a.on.bSC{background:#f2b632;color:#2a2000}.kbooks a.on.bC{background:#3d8fe0;color:#fff}
+.kbooks a.on{box-shadow:2px 3px 0 var(--line)}
 .kpills{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
 .kpills a{min-width:38px;text-align:center;padding:5px 0;border-radius:12px;background:var(--glass);border:2.5px solid var(--frame);color:var(--ink);text-decoration:none;font-weight:800;font-style:italic}
 .kpills a.on{background:var(--pri);color:#fff;box-shadow:2px 3px 0 var(--line)}
@@ -164,6 +169,8 @@ table.words .n{color:var(--mute);width:28px;font-size:12px;font-variant-numeric:
 <script src="web/data.js"></script>
 <script src="web/lich.js"></script>
 <script src="web/nguphap.js"></script>
+<script src="web/nguphap_sc.js"></script>
+<script src="web/nguphap_c.js"></script>
 <script src="web/judge.js"></script>
 <script>
 (()=>{
@@ -478,24 +485,29 @@ function startPractice(q){
 }
 
 /* ---------- kiến thức theo bài (sách đỏ 初級 1–14) ---------- */
+const KBOOK={S:["Sách đỏ","初級"],SC:["Sách vàng","初中級"],C:["Sách xanh","中級"]};
 function viewKnow(q){
-  const G=window.NGUPHAP||{},ls=Object.keys(G).map(Number).sort((a,b)=>a-b);
-  if(!ls.length){app.innerHTML=`<div class="card empty">Thiếu web/nguphap.js</div>`;return}
-  const l=ls.includes(+q.l)?+q.l:(()=>{try{return +localStorage.getItem("kt-l")||ls[0]}catch(e){return ls[0]}})();
-  try{localStorage.setItem("kt-l",l)}catch(e){}
-  const L=G[l],its=ITEMS.filter(x=>x.d==="S"&&x.l===l),w=its.filter(x=>x.t==="w"),k=its.filter(x=>x.t==="k");
-  let h=`<div class="lhead"><h1>Kiến thức theo bài · 初級</h1></div>
-    <div class="kpills">${ls.map(n=>`<a href="#/kienthuc?l=${n}" class="${n===l?"on":""}">${n}</a>`).join("")}</div>
-    <section class="card khead"><div><div class="muted" style="font-size:13px">できる日本語 初級 · 第${l}課</div><h2 style="margin:2px 0 0;color:var(--ink);text-shadow:none">${esc(L.t)} <span class="muted" style="font-size:16px">— ${esc(L.vi)}</span></h2>
+  const ALL=window.NGUPHAP||{},decks=Object.keys(KBOOK).filter(d=>ALL[d]);
+  if(!decks.length){app.innerHTML=`<div class="card empty">Thiếu web/nguphap*.js</div>`;return}
+  let last={};try{last=JSON.parse(localStorage.getItem("kt")||"{}")}catch(e){}
+  const d=decks.includes(q.d)?q.d:(q.l?"S":decks.includes(last.d)?last.d:decks[0]);
+  const G=ALL[d],ls=Object.keys(G).map(Number).sort((a,b)=>a-b);
+  const l=ls.includes(+q.l)?+q.l:(last.d===d&&ls.includes(+last.l)?+last.l:ls[0]);
+  try{localStorage.setItem("kt",JSON.stringify({d,l}))}catch(e){}
+  const L=G[l],its=ITEMS.filter(x=>x.d===d&&x.l===l),w=its.filter(x=>x.t==="w"),k=its.filter(x=>x.t==="k");
+  let h=`<div class="lhead"><h1>Kiến thức theo bài</h1></div>
+    <div class="kbooks">${decks.map(x=>`<a href="#/kienthuc?d=${x}&l=${x===last.d&&last.l?last.l:1}" class="${x===d?"on":""} b${x}">${KBOOK[x][0]} <span class="jp">${KBOOK[x][1]}</span></a>`).join("")}</div>
+    <div class="kpills">${ls.map(n=>`<a href="#/kienthuc?d=${d}&l=${n}" class="${n===l?"on":""}">${n}</a>`).join("")}</div>
+    <section class="card khead"><div><div class="muted" style="font-size:13px">できる日本語 ${KBOOK[d][1]} · 第${l}課</div><h2 style="margin:2px 0 0;color:var(--ink);text-shadow:none">${esc(L.t)} <span class="muted" style="font-size:16px">— ${esc(L.vi)}</span></h2>
       <div class="muted" style="font-size:13px;margin-top:4px">${L.g.length} mẫu ngữ pháp · ${w.length} từ mới · ${k.length} kanji</div></div>
-      <div class="go"><sakuga-button data-href="#/learn?d=S&l=${l}">Học & làm bài</sakuga-button></div></section>
+      ${its.length?`<div class="go"><sakuga-button data-href="#/learn?d=${d}&l=${l}">Học & làm bài</sakuga-button></div>`:""}</section>
     <h2>Ngữ pháp</h2><div class="glist">${L.g.map((g,i)=>`<section class="card gp"><div class="gpt"><span class="gn">${i+1}</span><b class="jp">${esc(g.p)}</b></div>
       <div class="gm">${esc(g.m)}</div>${g.ex?`<div class="gex"><button class="say" data-say="${esc(g.ex[0])}" title="Nghe">🔊</button><div><div class="jp">${rtS(g.ex[0])}</div><div class="muted">${esc(g.ex[1])}</div></div></div>`:""}</section>`).join("")}</div>`;
   if(w.length)h+=`<h2>Từ mới (${w.length})</h2><section class="card"><table class="words">${w.map((x,i)=>`<tr><td class="n">${i+1}</td><td class="w">${rt(x.jp,x.kana)}</td><td class="k">${esc(x.kana)}</td><td>${esc(x.vi)}</td><td style="width:36px"><button class="say" data-say="${esc(x.kana||x.jp)}" title="Nghe">🔊</button></td></tr>`).join("")}</table></section>`;
   if(k.length)h+=`<h2>Kanji (${k.length})</h2><div class="kgrid">${k.map(x=>`<div class="card kc"><div class="ch">${esc(x.jp)}</div><div class="hv">${esc(x.hv)}</div><div>${esc(x.vi)}</div><dl>${x.on?`<dt>On</dt><dd>${esc(x.on)}</dd>`:""}${x.kun?`<dt>Kun</dt><dd>${esc(x.kun)}</dd>`:""}
     ${(x.ex||[]).length?`<dt>Ví dụ</dt><dd>${x.ex.map(e=>esc(e[0])+(e[1]&&e[1]!==e[0]?`（${esc(e[1])}）`:"")).join("<br>")}</dd>`:""}</dl></div>`).join("")}</div>`;
   else h+=`<p class="lead" style="margin-top:20px">Bài này sách không có kanji mới — ôn lại kanji các bài trước.</p>`;
-  h+=`<div class="acts">${l>ls[0]?`<a class="pbtn" href="#/kienthuc?l=${l-1}">← Bài ${l-1}</a>`:""}${l<ls.at(-1)?`<a class="pbtn" href="#/kienthuc?l=${l+1}">Bài ${l+1} →</a>`:""}</div>`;
+  h+=`<div class="acts">${l>ls[0]?`<a class="pbtn" href="#/kienthuc?d=${d}&l=${l-1}">← Bài ${l-1}</a>`:""}${l<ls.at(-1)?`<a class="pbtn" href="#/kienthuc?d=${d}&l=${l+1}">Bài ${l+1} →</a>`:""}</div>`;
   app.innerHTML=h;
 }
 

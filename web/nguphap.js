@@ -1,7 +1,8 @@
 // Ngữ pháp できる日本語 初級 (sách đỏ) bài 1–14, chia theo bài.
 // Danh sách mẫu: slide FLM JPD113/123/133 + "できる日本語 初級 文型リスト" (日本語NET). Giải thích + ví dụ tiếng Việt tự soạn.
 // p: mẫu · m: nghĩa / cách dùng · ex: [câu Nhật, nghĩa Việt]
-window.NGUPHAP = {
+window.NGUPHAP = window.NGUPHAP || {};
+NGUPHAP.S = {
 1: { t: "はじめまして", vi: "Làm quen", g: [
   { p: "N1 は N2 です", m: "N1 là N2 (câu khẳng định lịch sự). は đọc là “wa”.", ex: ["わたしは ワンです。", "Tôi là Vương."] },
   { p: "～人（じん）です", m: "Là người nước ～.", ex: ["わたしは ベトナム人です。", "Tôi là người Việt Nam."] },
