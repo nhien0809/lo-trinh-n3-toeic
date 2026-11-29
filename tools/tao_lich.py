@@ -97,7 +97,7 @@ def T(cat, text, mins, href=None):
     if href: t["link"] = href
     return t
 
-SRS = "Ôn tập SRS (web ôn từ): làm hết thẻ đến hạn"
+SRS = "Luyện tập: ôn hết từ đến hạn ôn lại (SRS)"
 
 def jp_weekday(d, j, p):
     tasks = [T("JP", SRS, 15, link())]
@@ -110,7 +110,7 @@ def jp_weekday(d, j, p):
             tasks.append(T("JP", f"Kanji N5 bổ sung: {COUNT[('S', 0)]['k']} chữ số đếm chưa có trong sách đỏ (二三四…百千万) — học + trắc nghiệm",
                            15, link(d="S", l=0)))
         gl = "; ".join(f"#{i} {g[0]}" for i, g in j["n5"])
-        tasks.append(T("JP", f"Ôn ngữ pháp N5 (file 01): {gl} — che nghĩa, tự nói nghĩa + đặt 1 câu", 30))
+        tasks.append(T("JP", f"Ôn ngữ pháp N5 (file 01): {gl} — che nghĩa, tự nói nghĩa + đặt 1 câu", 30, "#/kienthuc"))
     else:
         dk, l, (pi, pn) = j["deck"], j["lesson"], j["part"]
         tag = f"{DECK_NAME[dk]} bài {l}" + (f" ({pi}/{pn})" if pn > 1 else "")
@@ -126,7 +126,7 @@ def jp_weekday(d, j, p):
             gl = "; ".join(f"{pat} ({m})" for pat, m in j["grammar"])
             tasks.append(T("JP", f"Ngữ pháp {tag}: {gl} — đọc phần 文法 trong {BOOK[dk]} + slide FLM, chép ví dụ, tự đặt 3 câu", 35))
         elif dk == "S" and pi == 1:
-            tasks.append(T("JP", f"Ngữ pháp 初級 bài {l}: đọc phần 文法 trong sách đỏ, làm bài tập cuối bài", 35))
+            tasks.append(T("JP", f"Ngữ pháp 初級 bài {l}: đọc phần 文法 trong sách đỏ, làm bài tập cuối bài", 35, f"#/kienthuc?l={l}" if l <= 14 else None))
         elif dk == "S":
             tasks.append(T("JP", f"Luyện 初級 bài {l}: hội thoại (会話) + bài tập trong sách, nghe CD bài {l}", 30))
         if "n3" in j:

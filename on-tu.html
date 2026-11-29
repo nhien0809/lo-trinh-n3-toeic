@@ -123,6 +123,17 @@ table.words .n{color:var(--mute);width:28px;font-size:12px;font-variant-numeric:
 .lt table{border-collapse:collapse;width:100%;font-size:13.5px}
 .lt td,.lt th{border-bottom:1px solid var(--hair);padding:7px 10px;text-align:left}
 @media (max-width:760px){.lt .min{display:none}}
+.kpills{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.kpills a{min-width:38px;text-align:center;padding:5px 0;border-radius:12px;background:var(--glass);border:2.5px solid var(--frame);color:var(--ink);text-decoration:none;font-weight:800;font-style:italic}
+.kpills a.on{background:var(--pri);color:#fff;box-shadow:2px 3px 0 var(--line)}
+.khead{padding:16px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.khead .go{margin-left:auto}
+.glist{display:grid;gap:10px}
+.gp{padding:12px 16px}
+.gpt{display:flex;gap:10px;align-items:baseline}.gpt b{font-size:18px}
+.gn{flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;border:2px solid var(--line)}
+.gm{margin:6px 0 0 34px;font-size:14.5px}
+.gex{display:flex;gap:8px;align-items:flex-start;margin:8px 0 0 34px;padding:8px 10px;border-radius:12px;background:var(--card-solid);border:1px solid var(--hair)}
+.gex .jp{font-size:16px}.gex .muted{font-size:13.5px}
 .typein{display:flex;gap:10px;margin-top:18px}
 .typein input{flex:1;font-size:18px;padding:12px 14px;border-radius:14px;min-width:0}
 .typein input.right{background:var(--ok-soft);border-color:var(--ok)}.typein input.wrong{background:var(--bad-soft);border-color:var(--bad)}
@@ -147,11 +158,12 @@ table.words .n{color:var(--mute);width:28px;font-size:12px;font-variant-numeric:
 <body>
 <div class="topbar"><div class="in">
   <a class="brand" href="#/lotrinh"><span class="dot"></span>N3 + TOEIC 800</a>
-  <nav class="nav"><a href="#/lotrinh" data-r="lotrinh">Lộ trình</a><a href="#/" data-r="home">Tiến độ</a><a href="#/luyen" data-r="luyen" title="Luyện tập: từ đến hạn ôn lại, từ hay sai, từ đã học">Luyện tập<em class="badge" id="dueN" hidden></em></a><a href="#/caidat" data-r="caidat">Cài đặt</a></nav>
+  <nav class="nav"><a href="#/lotrinh" data-r="lotrinh">Lộ trình</a><a href="#/kienthuc" data-r="kienthuc">Kiến thức</a><a href="#/" data-r="home">Tiến độ</a><a href="#/luyen" data-r="luyen" title="Luyện tập: từ đến hạn ôn lại, từ hay sai, từ đã học">Luyện tập<em class="badge" id="dueN" hidden></em></a><a href="#/caidat" data-r="caidat">Cài đặt</a></nav>
 </div></div>
 <main class="wrap" id="app"></main>
 <script src="web/data.js"></script>
 <script src="web/lich.js"></script>
+<script src="web/nguphap.js"></script>
 <script src="web/judge.js"></script>
 <script>
 (()=>{
@@ -179,6 +191,12 @@ function rt(jp,kana){ // bọc từ có kanji bằng span có tooltip
   kana=kana||KANA_OF[jp];
   if(!HASK.test(jp)||!kana)return esc(jp);
   return `<span class="rb" tabindex="0" data-r="${esc(kana)}" data-h="${esc(hvOf(jp))}">${esc(jp)}</span>`;
+}
+function rtS(t){ // câu ví dụ: bọc từng cụm kanji (kèm okurigana) có trong từ điển bài học
+  return String(t).replace(/[一-鿿々]+[ぁ-ゖ]{0,4}/g,m=>{
+    const run=m.match(/^[一-鿿々]+/)[0];
+    for(let n=m.length;n>=run.length;n--){const c=m.slice(0,n);if(KANA_OF[c])return rt(c)+esc(m.slice(n))}
+    const h=hvOf(run);return h?`<span class="rb" tabindex="0" data-r="${esc(run)}" data-h="${esc(h)}">${esc(run)}</span>${esc(m.slice(run.length))}`:esc(m)});
 }
 const tip=document.createElement("div");tip.className="tip";tip.hidden=true;document.body.appendChild(tip);
 let tipEl=null;
@@ -291,6 +309,7 @@ function render(){
   if(r==="practice")return startPractice(q);
   if(r==="caidat")return viewSettings();
   if(r==="lotrinh")return viewMap();
+  if(r==="kienthuc")return viewKnow(q);
   viewHome();
 }
 function route(){ // chuyển trang trong app bằng View Transitions (nếu trình duyệt hỗ trợ)
@@ -312,7 +331,7 @@ function dayHTML(r,today){
     (r.note?`<div class="note">${r.note}</div>`:"")+
     `<ul>${r.tasks.map((t,i)=>`<li class="${T.done[keys[i]]?"chk":""}"><input type="checkbox" id="${keys[i]}" ${T.done[keys[i]]?"checked":""}>`+
     `<span class="tag ${t.cat}">${t.cat==="ADMIN"?"!":t.cat}</span><label for="${keys[i]}">${t.text}</label>`+
-    (t.link?`<a class="tgo" href="${t.link.replace(/^on-tu\.html/,"")}">${/review/.test(t.link)?"Ôn ▸":"Học ▸"}</a>`:"")+`<span class="min">${t.min}′</span></li>`).join("")}</ul>`+
+    (t.link?`<a class="tgo" href="${t.link.replace(/^on-tu\.html/,"")}">${/review/.test(t.link)?"Ôn ▸":/kienthuc/.test(t.link)?"Xem ▸":"Học ▸"}</a>`:"")+`<span class="min">${t.min}′</span></li>`).join("")}</ul>`+
     (r.tasks.some(t=>/FULL TEST|half test|Thi thử JLPT/.test(t.text))?
      `<div class="tsc">Điểm: <input placeholder="TOEIC L" data-s="${r.date}|L" value="${esc(T.scores[r.date+"|L"]||"")}"><input placeholder="TOEIC R" data-s="${r.date}|R" value="${esc(T.scores[r.date+"|R"]||"")}"><input placeholder="JLPT /180" data-s="${r.date}|J" value="${esc(T.scores[r.date+"|J"]||"")}"></div>`:"")};
 }
@@ -456,6 +475,28 @@ function startPractice(q){
   const ids=practiceList(q.src);
   if(!ids.length){app.innerHTML=`<div class="card empty">Chưa có từ nào trong nhóm này. <a href="#/luyen">Về Luyện tập</a></div>`;return}
   startQuiz(ids.map(id=>BY[id]),q.src==="due"?"review":"learn",q);
+}
+
+/* ---------- kiến thức theo bài (sách đỏ 初級 1–14) ---------- */
+function viewKnow(q){
+  const G=window.NGUPHAP||{},ls=Object.keys(G).map(Number).sort((a,b)=>a-b);
+  if(!ls.length){app.innerHTML=`<div class="card empty">Thiếu web/nguphap.js</div>`;return}
+  const l=ls.includes(+q.l)?+q.l:(()=>{try{return +localStorage.getItem("kt-l")||ls[0]}catch(e){return ls[0]}})();
+  try{localStorage.setItem("kt-l",l)}catch(e){}
+  const L=G[l],its=ITEMS.filter(x=>x.d==="S"&&x.l===l),w=its.filter(x=>x.t==="w"),k=its.filter(x=>x.t==="k");
+  let h=`<div class="lhead"><h1>Kiến thức theo bài · 初級</h1></div>
+    <div class="kpills">${ls.map(n=>`<a href="#/kienthuc?l=${n}" class="${n===l?"on":""}">${n}</a>`).join("")}</div>
+    <section class="card khead"><div><div class="muted" style="font-size:13px">できる日本語 初級 · 第${l}課</div><h2 style="margin:2px 0 0;color:var(--ink);text-shadow:none">${esc(L.t)} <span class="muted" style="font-size:16px">— ${esc(L.vi)}</span></h2>
+      <div class="muted" style="font-size:13px;margin-top:4px">${L.g.length} mẫu ngữ pháp · ${w.length} từ mới · ${k.length} kanji</div></div>
+      <div class="go"><sakuga-button data-href="#/learn?d=S&l=${l}">Học & làm bài</sakuga-button></div></section>
+    <h2>Ngữ pháp</h2><div class="glist">${L.g.map((g,i)=>`<section class="card gp"><div class="gpt"><span class="gn">${i+1}</span><b class="jp">${esc(g.p)}</b></div>
+      <div class="gm">${esc(g.m)}</div>${g.ex?`<div class="gex"><button class="say" data-say="${esc(g.ex[0])}" title="Nghe">🔊</button><div><div class="jp">${rtS(g.ex[0])}</div><div class="muted">${esc(g.ex[1])}</div></div></div>`:""}</section>`).join("")}</div>`;
+  if(w.length)h+=`<h2>Từ mới (${w.length})</h2><section class="card"><table class="words">${w.map((x,i)=>`<tr><td class="n">${i+1}</td><td class="w">${rt(x.jp,x.kana)}</td><td class="k">${esc(x.kana)}</td><td>${esc(x.vi)}</td><td style="width:36px"><button class="say" data-say="${esc(x.kana||x.jp)}" title="Nghe">🔊</button></td></tr>`).join("")}</table></section>`;
+  if(k.length)h+=`<h2>Kanji (${k.length})</h2><div class="kgrid">${k.map(x=>`<div class="card kc"><div class="ch">${esc(x.jp)}</div><div class="hv">${esc(x.hv)}</div><div>${esc(x.vi)}</div><dl>${x.on?`<dt>On</dt><dd>${esc(x.on)}</dd>`:""}${x.kun?`<dt>Kun</dt><dd>${esc(x.kun)}</dd>`:""}
+    ${(x.ex||[]).length?`<dt>Ví dụ</dt><dd>${x.ex.map(e=>esc(e[0])+(e[1]&&e[1]!==e[0]?`（${esc(e[1])}）`:"")).join("<br>")}</dd>`:""}</dl></div>`).join("")}</div>`;
+  else h+=`<p class="lead" style="margin-top:20px">Bài này sách không có kanji mới — ôn lại kanji các bài trước.</p>`;
+  h+=`<div class="acts">${l>ls[0]?`<a class="pbtn" href="#/kienthuc?l=${l-1}">← Bài ${l-1}</a>`:""}${l<ls.at(-1)?`<a class="pbtn" href="#/kienthuc?l=${l+1}">Bài ${l+1} →</a>`:""}</div>`;
+  app.innerHTML=h;
 }
 
 /* ---------- danh sách học ---------- */

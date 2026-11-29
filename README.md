@@ -4,7 +4,7 @@
 
 | File | Dùng để |
 |---|---|
-| `on-tu.html` | **Mở hằng ngày** — một trang duy nhất, các tab chuyển ngay không tải lại: **Lộ trình** (tick task, % tiến độ, chuỗi ngày, điểm thi thử), **Bài học** (từ + kanji theo bài Dekiru), **Ôn tập** (thẻ SRS đến hạn), **Luyện tập**, **Cài đặt** (sao lưu) |
+| `on-tu.html` | **Mở hằng ngày** — một trang duy nhất, các tab chuyển ngay không tải lại: **Lộ trình** (tick task, % tiến độ, chuỗi ngày, điểm thi thử), **Kiến thức** (sách đỏ 初級 bài 1–14: ngữ pháp có giải thích + ví dụ, từ mới, kanji — `web/nguphap.js`), **Tiến độ** (từng bài theo lộ trình), **Luyện tập** (từ đến hạn ôn lại, từ hay sai…), **Cài đặt** (sao lưu) |
 | | Kiểu làm bài: trắc nghiệm 4 đáp án, gõ nghĩa (Nhật → Việt, chấm cả từ đồng nghĩa), gõ tiếng Nhật (kana/kanji/romaji). Lặp lại ngắt quãng kiểu Anki (SM-2). Làm ≥80% thì task trong lộ trình tự được tick. `tracker.html`, `index.html` chỉ chuyển hướng tới đây |
 | `01_Kien-thuc-tieng-Nhat-N5-N4-N3.md` | Cấu trúc đề JLPT, giáo trình theo môn JPD, **ngữ pháp từng bài sách vàng / sách xanh**, 239 mẫu ngữ pháp JLPT N5–N3 |
 | `02_Kien-thuc-TOEIC-800.md` | Cấu trúc đề, mẹo từng Part, 20 chủ điểm ngữ pháp, phương pháp nghe/đọc, mốc điểm |
@@ -41,6 +41,7 @@ node tools/web/build_bg.mjs     # (cần esbuild) three.js trong Downloads -> we
 
 ## Nguồn dữ liệu
 - Từ vựng 初級: repo GitHub Shiraori13/dekiru-nihongo. Từ vựng 初中級: repo của rifatjp2002-art, nghĩa tiếng Việt dịch bổ sung.
+- Ngữ pháp sách đỏ 初級: danh sách mẫu theo slide JPD113/123/133 (FLM) và 日本語NET「できる日本語 初級 文型リスト」; giải thích + ví dụ tự soạn.
 - Kanji theo bài + ngữ pháp sách vàng/xanh: slide JPD216/226/316 và bảng buổi học trên FLM (flm.fpt.edu.vn).
 - Từ vựng 中級 bài 1–5: lấy từ các từ ghép trong slide Kanji JPD316. Cách đọc kiểm tra bằng JMdict/KANJIDIC2 (EDRDG, CC BY-SA 4.0).
 - Nền: cảnh phố đêm tự vẽ bằng SVG (`web/scene.js`) + cánh hoa, đom đóm bằng three.js (MIT).
