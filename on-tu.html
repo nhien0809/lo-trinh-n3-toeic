@@ -68,6 +68,16 @@ table.words .n{color:var(--mute);width:28px;font-size:12px;font-variant-numeric:
 .opt.right{background:var(--ok-soft);border-color:var(--ok)}
 .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
 .opt[disabled]{cursor:default}
+.prow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;margin-bottom:12px}
+.prow>div:first-child{flex:1;min-width:160px}.prow b{display:block;font-size:17px}.prow small{font-size:13px}
+.pm{display:flex;gap:8px;flex-wrap:wrap}
+.pbtn{padding:7px 14px;border-radius:99px;border:2.5px solid var(--line);background:var(--card-solid);color:var(--ink);text-decoration:none;font-weight:800;font-style:italic;font-size:14px;box-shadow:2px 3px 0 var(--line);transition:transform .12s}
+.pbtn:hover{transform:translateY(-2px);background:var(--pri);color:#fff}.pbtn:active{transform:translateY(1px);box-shadow:0 1px 0 var(--line)}
+.pbtn.off{opacity:.45;box-shadow:none}
+.typein{display:flex;gap:10px;margin-top:18px}
+.typein input{flex:1;font-size:18px;padding:12px 14px;border-radius:14px;min-width:0}
+.typein input.right{background:var(--ok-soft);border-color:var(--ok)}.typein input.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.ovr{font-size:13px;padding:6px 10px;white-space:nowrap}
 .fb{margin-top:16px;padding:12px 14px;border-radius:12px;text-align:left;display:none;gap:12px;align-items:center}
 .fb.show{display:flex}
 .fb.ok{background:var(--ok-soft)}.fb.no{background:var(--bad-soft)}
@@ -88,10 +98,12 @@ table.words .n{color:var(--mute);width:28px;font-size:12px;font-variant-numeric:
 <body>
 <div class="topbar"><div class="in">
   <a class="brand" href="#/"><span class="dot"></span>Ôn từ Dekiru</a>
-  <nav class="nav"><a href="#/" data-r="home">Tổng quan</a><a href="#/review" data-r="review">Ôn tập</a><a href="tracker.html">Lộ trình ↗</a></nav>
+  <nav class="nav"><a href="tracker.html" data-r="map">Lộ trình</a><a href="#/" data-r="home">Bài học</a><a href="#/review" data-r="review">Ôn tập<em class="badge" id="dueN" hidden></em></a><a href="#/luyen" data-r="luyen">Luyện tập</a><a href="#/caidat" data-r="caidat">Cài đặt</a></nav>
 </div></div>
 <main class="wrap" id="app"></main>
+<script type="speculationrules">{"prerender":[{"source":"list","urls":["tracker.html"],"eagerness":"moderate"}]}</script>
 <script src="web/data.js"></script>
+<script src="web/judge.js"></script>
 <script>
 (()=>{
 "use strict";
@@ -165,7 +177,16 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function kanjiAns(it){return it.hv+" · "+it.vi}
 function exOf(it){return (it.ex||[]).filter(e=>e[1]&&e[0]!==e[1])}
-function makeQ(it,mode){
+function makeQ(it,mode,typed){
+  if(typed==="ja"){ // Việt -> gõ tiếng Nhật (kana / kanji / romaji)
+    const w=it.t==="w";
+    return {id:it.id,type:"typeja",typed:"ja",label:w?"Gõ từ tiếng Nhật (kana, kanji hoặc romaji)":"Gõ chữ kanji hoặc cách đọc",prompt:w?it.vi:`${it.hv} — ${it.vi}`,pv:true,
+      hint:"",tipP:false,kana:it.kana,sayText:it.kana||it.jp,opts:[],answer:it.jp};
+  }
+  if(typed){ // gõ nghĩa: từ -> nghĩa Việt; kanji -> âm Hán Việt hoặc nghĩa
+    return {id:it.id,type:"type",typed:"vi",label:it.t==="w"?"Gõ nghĩa tiếng Việt":"Gõ âm Hán Việt hoặc nghĩa",prompt:it.jp,
+      hint:it.t==="w"&&S.opt.showKana&&it.kana?it.kana:"",tipP:it.t==="w",kana:it.kana,sayText:it.kana||it.jp,opts:[],answer:it.vi};
+  }
   // mode: "learn" (đa số hỏi nghĩa) | "review" (trộn đủ dạng)
   const types=[];
   if(it.t==="w"){
@@ -209,14 +230,22 @@ function selection(q){
 }
 const lname=(d,l)=>(D.decks[d]||d)+" · "+(+l===0?"Kanji N5 bổ sung":"Bài "+l);
 let cur=null;
-function route(){
-  const {r,q}=parse();
-  document.querySelectorAll(".nav a[data-r]").forEach(a=>a.classList.toggle("on",a.dataset.r===r||(r==="home"&&a.dataset.r==="home")));
-  cur=null;window.scrollTo(0,0);
+function render(){
+  const {r,q}=parse(),tab={learn:"home",quiz:"home",practice:"luyen"}[r]||r;
+  document.querySelectorAll(".nav a[data-r]").forEach(a=>a.classList.toggle("on",a.dataset.r===tab));
+  const n=dueList().length,b=$("#dueN");if(b){b.hidden=!n;b.textContent=n>99?"99+":n}
+  if(cur)clearTimeout(cur.auto);cur=null;window.scrollTo(0,0);
   if(r==="learn")return viewLearn(q);
   if(r==="quiz")return startQuiz(selection(q),"learn",q);
   if(r==="review")return startReview(q);
+  if(r==="luyen")return viewPractice();
+  if(r==="practice")return startPractice(q);
+  if(r==="caidat")return viewSettings();
   viewHome();
+}
+function route(){ // chuyển trang trong app bằng View Transitions (nếu trình duyệt hỗ trợ)
+  if(document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&document.visibilityState==="visible")document.startViewTransition(render);
+  else render();
 }
 window.addEventListener("hashchange",route);
 
@@ -239,20 +268,54 @@ function viewHome(){
       const its=ITEMS.filter(x=>x.d===d&&x.l===l),n=its.filter(x=>cards[x.id]&&cards[x.id].reps>0).length,nw=its.filter(x=>x.t==="w").length,nk=its.length-nw;
       return `<a class="les" href="#/learn?d=${d}&l=${l}"><b>${l===0?"N5 bổ sung":"Bài "+l}</b><small>${nw?nw+" từ":""}${nw&&nk?" · ":""}${nk?nk+" kanji":""}</small><div class="bar"><i style="width:${n/its.length*100}%"></i></div></a>`}).join("")}</div></section>`;
   }
-  h+=`<h2>Cài đặt & sao lưu</h2><section class="card set">
+  h+=`<p class="muted" style="font-size:12.5px;margin-top:18px">Dữ liệu: từ vựng 初級 theo Shiraori13/dekiru-nihongo, 初中級 theo rifatjp2002-art (nghĩa Việt bổ sung), Kanji theo slide FLM (JPD113–316), cách đọc đối chiếu JMdict/KANJIDIC2 (EDRDG, CC BY-SA).</p>`;
+  app.innerHTML=h;
+}
+
+/* ---------- cài đặt ---------- */
+function viewSettings(){
+  const opt=(v,t)=>`<option value="${v}" ${(S.opt.revMode||"mc")===v?"selected":""}>${t}</option>`;
+  let h=`<div class="lhead"><h1>Cài đặt & sao lưu</h1></div><section class="card set">
     <label><input type="checkbox" id="oK" ${S.opt.showKana?"checked":""}> Hiện cách đọc khi hỏi nghĩa</label>
     <label><input type="checkbox" id="oT" ${S.opt.tts?"checked":""}> Đọc phát âm (giọng máy)</label>
+    <label>Ôn tập SRS bằng <select id="oM">${opt("mc","trắc nghiệm")}${opt("go","gõ nghĩa (Nhật → Việt)")}${opt("jp","gõ tiếng Nhật (Việt → Nhật)")}</select></label>
     <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button id="exp">Xuất file sao lưu</button><label class="btn-g" style="border:1px solid var(--hair);border-radius:10px;padding:7px 12px;cursor:pointer">Nhập file<input type="file" id="imp" accept=".json" hidden></label></span></section>
-    <p class="muted" style="font-size:12.5px;margin-top:18px">Dữ liệu: từ vựng 初級 theo Shiraori13/dekiru-nihongo, 初中級 theo rifatjp2002-art (nghĩa Việt bổ sung), Kanji theo slide JPD216/226/316 trên FLM, cách đọc đối chiếu JMdict/KANJIDIC2 (EDRDG, CC BY-SA). Tiến độ lưu trong trình duyệt này — nên xuất file sao lưu định kỳ.</p>`;
+    <p class="lead" style="margin-top:14px">Tiến độ lưu trong trình duyệt này — nên xuất file sao lưu định kỳ, và nhập lại khi đổi máy / trình duyệt.</p>`;
   app.innerHTML=h;
   $("#oK").onchange=e=>{S.opt.showKana=e.target.checked;save()};
   $("#oT").onchange=e=>{S.opt.tts=e.target.checked;save()};
+  $("#oM").onchange=e=>{S.opt.revMode=e.target.value;save()};
   $("#exp").onclick=()=>{let t={};try{t=JSON.parse(localStorage.getItem(TKEY)||"{}")}catch(e){}
     const blob=new Blob([JSON.stringify({srs:S,tracker:t,at:new Date().toISOString()})],{type:"application/json"});
     const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="sao-luu-on-tu-"+dkey()+".json";a.click()};
   $("#imp").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(txt=>{const o=JSON.parse(txt);
     if(o.srs){S=Object.assign({cards:{},log:{},opt:{}},o.srs);save()}if(o.tracker){try{localStorage.setItem(TKEY,JSON.stringify(o.tracker))}catch(e){}}
-    toast("Đã nhập dữ liệu");viewHome()}).catch(()=>toast("File không hợp lệ"))};
+    toast("Đã nhập dữ liệu");render()}).catch(()=>toast("File không hợp lệ"))};
+}
+
+/* ---------- luyện tập ---------- */
+const PSRC={due:"Thẻ đến hạn",hard:"Từ hay sai",rand:"20 từ đã học (ngẫu nhiên)",all:"20 từ bất kỳ đã gặp"};
+function practiceList(src){
+  const c=S.cards,seen=Object.keys(c).filter(id=>BY[id]);
+  if(src==="due")return dueList();
+  if(src==="hard")return seen.filter(id=>c[id].lapses>0).sort((a,b)=>c[b].lapses-c[a].lapses||c[a].ef-c[b].ef).slice(0,30);
+  const pool=src==="rand"?seen.filter(id=>c[id].reps>0):seen;
+  return shuffle(pool.slice()).slice(0,20);
+}
+function viewPractice(){
+  const MODES=[["mc","Trắc nghiệm","4 đáp án, phím 1–4"],["go","Gõ nghĩa","Nhật → Việt, chấm cả từ đồng nghĩa"],["jp","Gõ tiếng Nhật","Việt → Nhật, gõ kana / kanji / romaji"]];
+  let h=`<div class="lhead"><h1>Luyện tập</h1></div><p class="lead">Chọn nhóm từ rồi chọn kiểu làm bài. Muốn luyện theo bài thì vào <a href="#/" style="color:#fff">Bài học</a>.</p>`;
+  for(const [src,name] of Object.entries(PSRC)){
+    const n=practiceList(src).length;
+    h+=`<section class="card prow"><div><b>${name}</b><small class="muted">${n?n+" từ":"Chưa có từ nào"}</small></div><div class="pm">${MODES.map(([m,t,d])=>
+      n?`<a class="pbtn" href="#/practice?src=${src}&m=${m}" title="${d}">${t}</a>`:`<span class="pbtn off">${t}</span>`).join("")}</div></section>`;
+  }
+  app.innerHTML=h;
+}
+function startPractice(q){
+  const ids=practiceList(q.src);
+  if(!ids.length){app.innerHTML=`<div class="card empty">Chưa có từ nào trong nhóm này. <a href="#/luyen">Về Luyện tập</a></div>`;return}
+  startQuiz(ids.map(id=>BY[id]),q.src==="due"?"review":"learn",q);
 }
 
 /* ---------- danh sách học ---------- */
@@ -264,12 +327,13 @@ function viewLearn(q){
   const range=q.a!=null?` · ${q.t==="k"?"kanji":"từ"} ${(+q.a||0)+1}–${(+q.a||0)+(q.t==="k"?k.length:w.length)}`:"";
   let h=`<div class="lhead"><a href="#/" class="back">← Tổng quan</a><h1>${esc(lname(q.d,q.l))}${range}</h1>
     <span class="sp"><span class="pill">${w.length?w.length+" từ":""}${w.length&&k.length?" · ":""}${k.length?k.length+" kanji":""}</span></span></div>
-    <p class="lead">Học theo cách của bạn (đọc, viết, nghe 🔊). Xong thì bấm <b>Làm trắc nghiệm</b>.</p>`;
+    <p class="lead">Học theo cách của bạn (đọc, viết, nghe 🔊). Xong thì làm bài: <b>Trắc nghiệm</b>, <b>Gõ nghĩa</b> (Nhật → Việt, chấm cả từ đồng nghĩa) hoặc <b>Gõ tiếng Nhật</b> (Việt → Nhật, gõ kana/kanji/romaji).</p>`;
   if(w.length)h+=`<section class="card"><table class="words">${w.map((x,i)=>`<tr><td class="n">${i+1}</td><td class="w">${rt(x.jp,x.kana)}</td><td class="k">${esc(x.kana)}</td><td>${esc(x.vi)}</td><td style="width:36px"><button class="say" data-say="${esc(x.kana||x.jp)}" title="Nghe">🔊</button></td></tr>`).join("")}</table></section>`;
   if(k.length)h+=`<h2>Kanji</h2><div class="kgrid">${k.map(x=>`<div class="card kc"><div style="display:flex;justify-content:space-between;align-items:start"><div class="ch">${esc(x.jp)}</div>${x.sup?`<span class="pill sup">N5 bổ sung</span>`:""}</div>
     <div class="hv">${esc(x.hv)}</div><div>${esc(x.vi)}</div><dl>${x.on?`<dt>On</dt><dd>${esc(x.on)}</dd>`:""}${x.kun?`<dt>Kun</dt><dd>${esc(x.kun)}</dd>`:""}
     ${(x.ex||[]).length?`<dt>Ví dụ</dt><dd>${x.ex.map(e=>esc(e[0])+(e[1]&&e[1]!==e[0]?`（${esc(e[1])}）`:"")).join("<br>")}</dd>`:""}</dl></div>`).join("")}</div>`;
-  h+=`<div class="stick"><sakuga-button data-href="#/quiz?${qs}">Làm trắc nghiệm (${list.length} câu) →</sakuga-button></div>`;
+  const qm=m=>{const u=new URLSearchParams(qs);u.set("m",m);return u.toString()};
+  h+=`<div class="stick"><sakuga-button data-href="#/quiz?${qm("mc")}">Trắc nghiệm (${list.length})</sakuga-button><sakuga-button variant="secondary" data-href="#/quiz?${qm("go")}">Gõ nghĩa</sakuga-button><sakuga-button variant="secondary" data-href="#/quiz?${qm("jp")}">Gõ tiếng Nhật</sakuga-button></div>`;
   app.innerHTML=h;
 }
 
@@ -284,7 +348,8 @@ function startReview(q){
 function startQuiz(list,mode,q){
   if(!list.length){app.innerHTML=`<div class="card empty">Không có câu hỏi. <a href="#/">Về tổng quan</a></div>`;return}
   const its=shuffle(list.slice());
-  cur={mode,q,queue:its.map(it=>makeQ(it,mode)),total:its.length,first:{},wrong:[],done:0,t0:0,locked:false};
+  const MT={go:"vi",jp:"ja"},m=q&&q.m?q.m:(mode==="review"?S.opt.revMode:"mc"),typed=MT[m]||false;
+  cur={mode,q,typed,queue:its.map(it=>makeQ(it,mode,typed)),total:its.length,first:{},wrong:[],done:0,t0:0,locked:false,snap:{}};
   showQ();
 }
 function showQ(){
@@ -296,26 +361,52 @@ function showQ(){
     <span class="muted" style="font-variant-numeric:tabular-nums;font-size:13px">${answered}/${s.total}</span></div>
     <section class="card qcard"><div class="qtype">${esc(Q.label)}${s.first[Q.id]!==undefined?" · làm lại":""}</div>
     <div class="prompt ${Q.pv?"vi":""}">${Q.tipP?rt(Q.prompt,Q.kana):esc(Q.prompt)}</div><div class="hint">${esc(Q.hint)}</div>
-    <div class="opts">${Q.opts.map((o,i)=>`<button class="opt ${Q.jpOpts?"jpo":""}" data-i="${i}"><kbd>${i+1}</kbd><span>${Q.tipO?rt(o):esc(o)}</span></button>`).join("")}</div>
+    ${Q.typed?`<form class="typein" id="tf" autocomplete="off"><input id="ti" placeholder="${Q.typed==="ja"?"Gõ kana / kanji, hoặc romaji (vd: ryoushin)…":BY[Q.id].t==="w"?"Nghĩa tiếng Việt (có dấu hoặc không dấu)…":"Âm Hán Việt hoặc nghĩa…"}" autocomplete="off" autocapitalize="off" spellcheck="false" lang="${Q.typed==="ja"?"ja":"vi"}"><button class="btn-p" type="submit">Kiểm tra</button></form>`
+    :`<div class="opts">${Q.opts.map((o,i)=>`<button class="opt ${Q.jpOpts?"jpo":""}" data-i="${i}"><kbd>${i+1}</kbd><span>${Q.tipO?rt(o):esc(o)}</span></button>`).join("")}</div>`}
     <div class="fb" id="fb"></div></section>
-    <p class="hintkeys">Phím 1–4 để chọn · Enter để sang câu tiếp</p>`;
+    <p class="hintkeys">${Q.typed?"Enter để kiểm tra · không nhớ thì gõ ? · Enter lần nữa để sang câu tiếp":"Phím 1–4 để chọn · Enter để sang câu tiếp"}</p>`;
   app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+  const tf=$("#tf");if(tf){tf.onsubmit=e=>{e.preventDefault();answerTyped($("#ti").value)};setTimeout(()=>$("#ti")&&$("#ti").focus(),30)}
 }
 function answer(i){
-  const s=cur;if(!s||s.locked)return;s.locked=true;
-  const Q=s.queue[0],ms=performance.now()-s.t0,ok=Q.opts[i]===Q.answer,it=BY[Q.id];
+  const s=cur;if(!s||s.locked)return;
+  const Q=s.queue[0],ok=Q.opts[i]===Q.answer;
   app.querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;if(Q.opts[j]===Q.answer)b.classList.add("right");else if(j===i)b.classList.add("wrong")});
+  settle(ok,app.querySelector(`.opt[data-i="${i}"]`),null);
+}
+function answerTyped(text){
+  const s=cur;if(!s||s.locked)return;
+  if(!text.trim()){toast("Gõ câu trả lời trước đã (không nhớ thì gõ ?)");return}
+  const Q=s.queue[0],it=BY[Q.id],r=text.trim()==="?"?{ok:false,how:"skip"}:Q.typed==="ja"?ViJudge.judgeJa(text,it):ViJudge.judge(text,it);
+  const inp=$("#ti");inp.disabled=true;inp.classList.add(r.ok?"right":"wrong");$("#tf button").disabled=true;
+  settle(r.ok,inp,{text,r});
+}
+function settle(ok,el,typed){
+  const s=cur;s.locked=true;
+  const Q=s.queue[0],ms=performance.now()-s.t0,it=BY[Q.id];
   const firstTime=s.first[Q.id]===undefined;
-  if(firstTime){s.first[Q.id]=ok;grade(Q.id,ok,ms);if(!ok)s.wrong.push(Q.id)}
+  if(firstTime){s.snap[Q.id]=S.cards[Q.id]?JSON.parse(JSON.stringify(S.cards[Q.id])):null;s.first[Q.id]=ok;
+    grade(Q.id,ok,typed?Math.max(0,ms-6000):ms); // gõ phím mất thêm thời gian
+    if(!ok)s.wrong.push(Q.id)}
   s.queue.shift();
-  if(!ok){const pos=Math.min(s.queue.length,3+Math.floor(Math.random()*3));s.queue.splice(pos,0,makeQ(it,s.mode))}
+  let requeued=null;
+  if(!ok){const pos=Math.min(s.queue.length,3+Math.floor(Math.random()*3));requeued=makeQ(it,s.mode,s.typed);s.queue.splice(pos,0,requeued)}
   const info=it.t==="w"?`<b>${rt(it.jp,it.kana)}</b>${it.kana?` <span class="jp">（${esc(it.kana)}）</span>`:""} — ${esc(it.vi)}`
     :`<b>${esc(it.jp)}</b> ${esc(it.hv)} — ${esc(it.vi)}<br><span class="muted jp">${esc([it.on,it.kun].filter(Boolean).join(" ／ "))}</span>`;
   const fb=$("#fb");fb.className="fb show "+(ok?"ok":"no");
-  fb.innerHTML=`<span style="font-size:22px">${ok?"✓":"✗"}</span><div class="x">${info}${!ok?`<div class="muted" style="font-size:13px">Từ này sẽ được hỏi lại trong phiên.</div>`:""}</div>
+  const HOW={exact:"",accent:"Đúng (gõ không dấu).",synonym:"Đúng — từ đồng nghĩa.",typo:"Đúng — sai chính tả nhẹ.",partial:"Gần đúng — tính là đúng.",kana:"Đúng (viết bằng kana).",kanji:"Đúng (viết bằng kanji).",romaji:"Đúng (gõ romaji).",reading:"Đúng — cách đọc của kanji."};
+  const note=typed?(ok?(HOW[typed.r.how]||""):(typed.r.how==="skip"?"":`Bạn gõ: “${esc(typed.text)}”`)):"";
+  fb.innerHTML=`<span style="font-size:22px">${ok?"✓":"✗"}</span><div class="x">${info}${note?`<div class="muted" style="font-size:13px">${note}</div>`:""}${!ok?`<div class="muted" style="font-size:13px">Từ này sẽ được hỏi lại trong phiên.</div>`:""}</div>
+    ${typed&&!ok&&firstTime&&typed.r.how!=="skip"?`<button class="ovr" id="ovr" title="Nếu ý bạn gõ cùng nghĩa, bấm để tính là đúng">Mình đúng mà</button>`:""}
     <button class="say" data-say="${esc(Q.sayText)}">🔊</button><sakuga-button id="nx">Tiếp ↵</sakuga-button>`;
   $("#nx").onclick=next;
-  fxAnswer(app.querySelector(`.opt[data-i="${i}"]`),ok);if(ok){say(Q.sayText);s.auto=setTimeout(next,1300)}
+  const ov=$("#ovr");if(ov)ov.onclick=()=>{ // tự nhận đúng: hoàn tác chấm sai, chấm lại là đúng, bỏ câu hỏi lặp lại
+    if(s.snap[Q.id])S.cards[Q.id]=s.snap[Q.id];else delete S.cards[Q.id];
+    s.first[Q.id]=true;s.wrong=s.wrong.filter(x=>x!==Q.id);grade(Q.id,true,ms);
+    const k=s.queue.indexOf(requeued);if(k>=0)s.queue.splice(k,1);
+    fb.className="fb show ok";fb.querySelector("span").textContent="✓";ov.remove();fb.querySelectorAll(".x .muted").forEach(x=>x.remove());
+    fb.querySelector(".x").insertAdjacentHTML("beforeend",`<div class="muted" style="font-size:13px">Đã tính là đúng.</div>`);fxAnswer(el,true)};
+  fxAnswer(el,ok);if(ok){say(Q.sayText);s.auto=setTimeout(next,typed?1800:1300)}
 }
 /* ---------- hiệu ứng anime (sakuga-vfx, MIT) ---------- */
 function fxAt(el,fx=.5,fy=.5){const F=window.SakugaFX;return F&&el?F.at(el,fx,fy):null}
@@ -325,7 +416,7 @@ function fxAnswer(el,ok){const F=window.SakugaFX,p=fxAt(el,.85,.2);if(!p)return;
 function fxFinish(el,pct){const F=window.SakugaFX,p=fxAt(el);if(!p)return;
   if(pct>=80){F.burst(p.x,p.y,{r:70});F.shards&&F.shards(p.x,p.y);F.sfx("don",p.x+60,p.y-40,{size:80})}else F.puff(p.x,p.y,{n:5})}
 document.addEventListener("click",e=>{const b=e.target.closest("sakuga-button[data-href]");if(!b)return;
-  const go=b.dataset.href;setTimeout(()=>{if(go.startsWith("#"))location.hash=go.slice(1);else location.href=go},window.SakugaFX&&!window.SakugaFX.calm?420:0)});
+  const go=b.dataset.href;setTimeout(()=>{if(go.startsWith("#"))location.hash=go.slice(1);else location.href=go},window.SakugaFX&&!window.SakugaFX.calm?200:0)});
 function next(){if(!cur)return;clearTimeout(cur.auto);showQ()}
 function markTask(task){
   try{const t=JSON.parse(localStorage.getItem(TKEY)||"{}");t.done=t.done||{};t.done[task]=true;localStorage.setItem(TKEY,JSON.stringify(t));return true}catch(e){return false}
@@ -345,7 +436,7 @@ function finish(){
   cur=null;
 }
 document.addEventListener("keydown",e=>{
-  if(!cur||e.target.matches("input,select,textarea")||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(!cur||(e.target.matches("input,select,textarea")&&!e.target.disabled)||e.ctrlKey||e.metaKey||e.altKey)return;
   if(!cur.locked&&/^[1-4]$/.test(e.key)){const b=app.querySelector(`.opt[data-i="${+e.key-1}"]`);if(b){e.preventDefault();answer(+e.key-1)}}
   else if(cur.locked&&(e.key==="Enter"||e.key===" ")){e.preventDefault();next()}
 });

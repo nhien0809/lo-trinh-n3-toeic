@@ -5,7 +5,7 @@
 | File | Dùng để |
 |---|---|
 | `tracker.html` | **Mở hằng ngày** (nhấp đúp, mở bằng Chrome/Edge): tick task, % tiến độ, chuỗi ngày, điểm thi thử. Task từ vựng/kanji có nút **Học ▸** / **Ôn ▸** nhảy sang trang ôn từ |
-| `on-tu.html` | **Web ôn từ**: danh sách từ + kanji theo bài Dekiru, trắc nghiệm 4 đáp án, lặp lại ngắt quãng kiểu Anki (SM-2). Làm ≥80% thì task trong tracker tự được tick |
+| `on-tu.html` | **Web ôn từ**: danh sách từ + kanji theo bài Dekiru, trắc nghiệm 4 đáp án, gõ nghĩa (Nhật → Việt, chấm cả từ đồng nghĩa), gõ tiếng Nhật (kana/kanji/romaji), trang Luyện tập (thẻ đến hạn, từ hay sai…), lặp lại ngắt quãng kiểu Anki (SM-2). Làm ≥80% thì task trong tracker tự được tick |
 | `01_Kien-thuc-tieng-Nhat-N5-N4-N3.md` | Cấu trúc đề JLPT, giáo trình theo môn JPD, **ngữ pháp từng bài sách vàng / sách xanh**, 239 mẫu ngữ pháp JLPT N5–N3 |
 | `02_Kien-thuc-TOEIC-800.md` | Cấu trúc đề, mẹo từng Part, 20 chủ điểm ngữ pháp, phương pháp nghe/đọc, mốc điểm |
 | `03_Lich-hoc-hang-ngay-4-thang.md` | Toàn bộ lịch dạng checklist để in hoặc đọc |
