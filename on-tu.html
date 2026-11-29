@@ -62,6 +62,7 @@ table.words .n{color:var(--mute);width:28px;font-size:12px;font-variant-numeric:
 .qcard{padding:26px 22px 22px;text-align:center}
 .qtype{font-size:12.5px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
 .prompt{font-size:44px;line-height:1.25;margin:14px 0 6px;font-family:var(--jpfont);word-break:keep-all}
+.prompt.long{font-size:26px;line-height:1.5}
 .prompt.vi{font-family:inherit;font-size:26px;font-weight:700}
 .rb{border-bottom:1.5px dotted color-mix(in srgb,var(--accent) 60%,transparent);cursor:help;outline:none}
 .rb:hover,.rb:focus{color:var(--accent)}
@@ -139,6 +140,21 @@ table.words .n{color:var(--mute);width:28px;font-size:12px;font-variant-numeric:
 .gm{margin:6px 0 0 34px;font-size:14.5px}
 .gex{display:flex;gap:8px;align-items:flex-start;margin:8px 0 0 34px;padding:8px 10px;border-radius:12px;background:var(--card-solid);border:1px solid var(--hair)}
 .gex .jp{font-size:16px}.gex .muted{font-size:13.5px}
+.ctag{margin-left:auto;font-size:11px;font-weight:800;white-space:nowrap;padding:1px 8px;border-radius:99px;background:var(--hair);color:var(--mute)}
+.ctag.due{background:var(--accent);color:#fff}
+.khead .go{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+.how{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:14px 18px;margin-bottom:14px}.how p{margin:6px 0 8px;font-size:14px}
+@media (max-width:640px){.how{grid-template-columns:1fr}}
+.shctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:14px 16px;font-size:14px;margin-bottom:12px}
+.shctl label{display:flex;gap:6px;align-items:center}.shgo{margin-left:auto}
+.shlist{display:grid;gap:8px}
+.sh{display:flex;gap:10px;align-items:center;padding:10px 14px;transition:box-shadow .2s,transform .2s}
+.sh.on{box-shadow:0 0 0 4px var(--accent),0 18px 40px rgba(10,8,40,.35);transform:scale(1.01)}
+.shtx{flex:1;min-width:0}.shj{font-size:20px;line-height:1.5}.shv{font-size:13.5px}.shsrc{opacity:.7}
+.shb{display:flex;gap:4px}.shb button{width:38px;height:38px;padding:0;display:grid;place-items:center}
+.mic.rec{background:var(--bad);color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.12)}}
+.hidejp .sh:not(:hover) .shj{filter:blur(7px)}.hidevi .sh:not(:hover) .shv{filter:blur(6px)}
 .typein{display:flex;gap:10px;margin-top:18px}
 .typein input{flex:1;font-size:18px;padding:12px 14px;border-radius:14px;min-width:0}
 .typein input.right{background:var(--ok-soft);border-color:var(--ok)}.typein input.wrong{background:var(--bad-soft);border-color:var(--bad)}
@@ -251,7 +267,25 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function kanjiAns(it){return it.hv+" · "+it.vi}
 function exOf(it){return (it.ex||[]).filter(e=>e[1]&&e[0]!==e[1])}
+/* ---------- ngữ pháp thành thẻ lặp cách quãng (id g:bộ:bài:số) ---------- */
+const GITEMS=[];
+const shortM=m=>{let x=m.split(/(?<=[.!?])\s/)[0].replace(/\.$/,"");return x.length>90?x.slice(0,88)+"…":x};
+for(const d in (window.NGUPHAP||{}))for(const l in NGUPHAP[d])NGUPHAP[d][l].g.forEach((g,i)=>{
+  const it={id:`g:${d}:${l}:${i}`,t:"g",d,l:+l,jp:g.p,vi:shortM(g.m),m:g.m,ex:g.ex};GITEMS.push(it);BY[it.id]=it});
+function makeGQ(it){
+  const pool=GITEMS.filter(x=>x.id!==it.id),same=pool.filter(x=>x.d===it.d&&Math.abs(x.l-it.l)<=2),deck=pool.filter(x=>x.d===it.d);
+  const useEx=it.ex&&Math.random()<.5;
+  const get=useEx?(x=>x.ex&&x.ex[1]):(x=>x.vi),answer=get(it);
+  const opts=[answer],used=new Set([answer]);
+  for(const src of [shuffle(same.slice()),shuffle(deck.slice()),shuffle(pool.slice())]){
+    for(const x of src){if(opts.length>=4)break;const v=get(x);if(!v||used.has(v))continue;used.add(v);opts.push(v)}
+    if(opts.length>=4)break}
+  return {id:it.id,type:useEx?"gx":"gm",label:useEx?"Câu này nghĩa là gì?":"Ý nghĩa của mẫu ngữ pháp",prompt:useEx?it.ex[0]:it.jp,pl:true,
+    hint:useEx?"Mẫu: "+it.jp:"",answer,opts:shuffle(opts),jpOpts:false,sayText:useEx?it.ex[0]:"",tipP:false,tipO:false};
+}
+
 function makeQ(it,mode,typed){
+  if(it.t==="g")return makeGQ(it); // ngữ pháp: luôn trắc nghiệm
   if(typed==="ja"){ // Việt -> gõ tiếng Nhật (kana / kanji / romaji)
     const w=it.t==="w";
     return {id:it.id,type:"typeja",typed:"ja",label:w?"Gõ từ tiếng Nhật (kana, kanji hoặc romaji)":"Gõ chữ kanji hoặc cách đọc",prompt:w?it.vi:`${it.hv} — ${it.vi}`,pv:true,
@@ -296,6 +330,7 @@ function makeQ(it,mode,typed){
 /* ---------- định tuyến ---------- */
 function parse(){const h=location.hash.replace(/^#\/?/,"");const [p,q]=h.split("?");const o={};new URLSearchParams(q||"").forEach((v,k)=>o[k]=v);return {r:p||"home",q:o}}
 function selection(q){
+  if(q.gd)return GITEMS.filter(x=>x.d===q.gd&&String(x.l)===String(q.gl));
   let list=ITEMS.filter(x=>x.d===q.d&&String(x.l)===String(q.l));
   if(q.t==="w")list=list.filter(x=>x.t==="w");else if(q.t==="k")list=list.filter(x=>x.t==="k");
   if(q.a!=null||q.b!=null){const sl=a=>a.slice(+q.a||0,q.b!=null?+q.b:undefined);
@@ -305,10 +340,10 @@ function selection(q){
 const lname=(d,l)=>(D.decks[d]||d)+" · "+(+l===0?"Kanji N5 bổ sung":"Bài "+l);
 let cur=null;
 function render(){
-  const {r,q}=parse(),tab={learn:"home",quiz:"home",practice:"luyen",review:"luyen"}[r]||r;
+  const {r,q}=parse(),tab={learn:"home",quiz:"home",practice:"luyen",review:"luyen",shadow:"luyen"}[r]||r;
   document.querySelectorAll(".nav a[data-r]").forEach(a=>a.classList.toggle("on",a.dataset.r===tab));
   const n=dueList().length,b=$("#dueN");if(b){b.hidden=!n;b.textContent=n>99?"99+":n}
-  if(cur)clearTimeout(cur.auto);cur=null;window.scrollTo(0,0);
+  if(cur)clearTimeout(cur.auto);cur=null;stopShadow();window.scrollTo(0,0);
   if(r==="learn")return viewLearn(q);
   if(r==="quiz")return startQuiz(selection(q),"learn",q);
   if(r==="review")return startReview(q);
@@ -317,10 +352,11 @@ function render(){
   if(r==="caidat")return viewSettings();
   if(r==="lotrinh")return viewMap();
   if(r==="kienthuc")return viewKnow(q);
+  if(r==="shadow")return viewShadow(q);
   viewHome();
 }
 function route(){ // chuyển trang trong app bằng View Transitions (nếu trình duyệt hỗ trợ)
-  if(document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&document.visibilityState==="visible")document.startViewTransition(render);
+  if(document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&document.visibilityState==="visible"){const t=document.startViewTransition(render);for(const k of ["ready","finished","updateCallbackDone"])t[k]&&t[k].catch(()=>{})}
   else render();
 }
 window.addEventListener("hashchange",route);
@@ -338,7 +374,7 @@ function dayHTML(r,today){
     (r.note?`<div class="note">${r.note}</div>`:"")+
     `<ul>${r.tasks.map((t,i)=>`<li class="${T.done[keys[i]]?"chk":""}"><input type="checkbox" id="${keys[i]}" ${T.done[keys[i]]?"checked":""}>`+
     `<span class="tag ${t.cat}">${t.cat==="ADMIN"?"!":t.cat}</span><label for="${keys[i]}">${t.text}</label>`+
-    (t.link?`<a class="tgo" href="${t.link.replace(/^on-tu\.html/,"")}">${/review/.test(t.link)?"Ôn ▸":/kienthuc/.test(t.link)?"Xem ▸":"Học ▸"}</a>`:"")+`<span class="min">${t.min}′</span></li>`).join("")}</ul>`+
+    (t.link?`<a class="tgo" href="${t.link.replace(/^on-tu\.html/,"")}">${/review/.test(t.link)?"Ôn ▸":/kienthuc/.test(t.link)?"Xem ▸":/shadow/.test(t.link)?"Nhại ▸":"Học ▸"}</a>`:"")+`<span class="min">${t.min}′</span></li>`).join("")}</ul>`+
     (r.tasks.some(t=>/FULL TEST|half test|Thi thử JLPT/.test(t.text))?
      `<div class="tsc">Điểm: <input placeholder="TOEIC L" data-s="${r.date}|L" value="${esc(T.scores[r.date+"|L"]||"")}"><input placeholder="TOEIC R" data-s="${r.date}|R" value="${esc(T.scores[r.date+"|R"]||"")}"><input placeholder="JLPT /180" data-s="${r.date}|J" value="${esc(T.scores[r.date+"|J"]||"")}"></div>`:"")};
 }
@@ -460,20 +496,23 @@ function viewSettings(){
 }
 
 /* ---------- luyện tập ---------- */
-const PSRC={due:"Từ đến hạn ôn lại",hard:"Từ hay sai",rand:"20 từ đã học (ngẫu nhiên)",all:"20 từ bất kỳ đã gặp"};
+const PSRC={due:"Đến hạn ôn lại (từ, kanji, ngữ pháp)",hard:"Hay sai",rand:"20 thẻ đã thuộc (ngẫu nhiên)",gram:"Ngữ pháp đã học (ngẫu nhiên)",all:"20 thẻ bất kỳ đã gặp"};
 function practiceList(src){
   const c=S.cards,seen=Object.keys(c).filter(id=>BY[id]);
   if(src==="due")return dueList();
   if(src==="hard")return seen.filter(id=>c[id].lapses>0).sort((a,b)=>c[b].lapses-c[a].lapses||c[a].ef-c[b].ef).slice(0,30);
-  const pool=src==="rand"?seen.filter(id=>c[id].reps>0):seen;
+  const pool=src==="rand"?seen.filter(id=>c[id].reps>0):src==="gram"?seen.filter(id=>BY[id].t==="g"):seen;
   return shuffle(pool.slice()).slice(0,20);
 }
 function viewPractice(){
   const MODES=[["mc","Trắc nghiệm","4 đáp án, phím 1–4"],["go","Gõ nghĩa","Nhật → Việt, chấm cả từ đồng nghĩa"],["jp","Gõ tiếng Nhật","Việt → Nhật, gõ kana / kanji / romaji"]];
-  let h=`<div class="lhead"><h1>Luyện tập</h1></div><p class="lead">Chọn nhóm từ rồi chọn kiểu làm bài. Muốn luyện theo từng bài thì vào <a href="#/" style="color:#fff">Tiến độ</a> và mở bài đó.</p>`;
+  let h=`<div class="lhead"><h1>Luyện tập</h1></div>
+  <section class="card how"><div><b>🔁 Lặp cách quãng</b><p>Mỗi từ, kanji, mẫu ngữ pháp bạn đã làm bài sẽ thành một <i>thẻ</i>. Trả lời đúng → lần ôn sau xa dần (1 → 3 → 7 → 20 ngày…); sai → quay lại sau 10 phút. Mỗi ngày chỉ cần ôn hết nhóm <b>Đến hạn ôn lại</b> (≈15′) là nhớ lâu mà không phải học lại từ đầu.</p></div>
+  <div><b>🗣 Shadowing</b><p>Nghe câu mẫu rồi nói đuổi theo ngay, bắt chước cả ngữ điệu, tốc độ. 1) nghe hiểu câu · 2) nhại có nhìn chữ · 3) nhại khi ẩn chữ · 4) ghi âm, nghe lại so với giọng mẫu. Mỗi ngày 10–15′ với câu ví dụ của bài đang học.</p><a class="pbtn" href="#/shadow">Mở Shadowing ▸</a></div></section>
+  <p class="lead">Chọn nhóm thẻ rồi chọn kiểu làm bài. Luyện theo từng bài: vào <a href="#/kienthuc" style="color:#fff">Kiến thức</a> hoặc <a href="#/" style="color:#fff">Tiến độ</a>.</p>`;
   for(const [src,name] of Object.entries(PSRC)){
     const n=practiceList(src).length;
-    h+=`<section class="card prow"><div><b>${name}</b><small class="muted">${n?n+" từ":"Chưa có từ nào"}</small></div><div class="pm">${MODES.map(([m,t,d])=>
+    h+=`<section class="card prow"><div><b>${name}</b><small class="muted">${n?n+" thẻ":"Chưa có thẻ nào"}</small></div><div class="pm">${(src==="gram"?MODES.slice(0,1):MODES).map(([m,t,d])=>
       n?`<a class="pbtn" href="#/practice?src=${src}&m=${m}" title="${d}">${t}</a>`:`<span class="pbtn off">${t}</span>`).join("")}</div></section>`;
   }
   app.innerHTML=h;
@@ -486,6 +525,9 @@ function startPractice(q){
 
 /* ---------- kiến thức theo bài (sách đỏ 初級 1–14) ---------- */
 const KBOOK={S:["Sách đỏ","初級"],SC:["Sách vàng","初中級"],C:["Sách xanh","中級"]};
+function cardTag(id){const c=S.cards[id];if(!c)return "";
+  if(c.due<=Date.now())return `<span class="ctag due">cần ôn</span>`;
+  const n=Math.round((c.due-midnight(Date.now()))/DAY);return `<span class="ctag">${n<1?"ôn lại hôm nay":n===1?"ôn lại ngày mai":"ôn lại sau "+n+" ngày"}</span>`}
 function viewKnow(q){
   const ALL=window.NGUPHAP||{},decks=Object.keys(KBOOK).filter(d=>ALL[d]);
   if(!decks.length){app.innerHTML=`<div class="card empty">Thiếu web/nguphap*.js</div>`;return}
@@ -500,8 +542,8 @@ function viewKnow(q){
     <div class="kpills">${ls.map(n=>`<a href="#/kienthuc?d=${d}&l=${n}" class="${n===l?"on":""}">${n}</a>`).join("")}</div>
     <section class="card khead"><div><div class="muted" style="font-size:13px">できる日本語 ${KBOOK[d][1]} · 第${l}課</div><h2 style="margin:2px 0 0;color:var(--ink);text-shadow:none">${esc(L.t)} <span class="muted" style="font-size:16px">— ${esc(L.vi)}</span></h2>
       <div class="muted" style="font-size:13px;margin-top:4px">${L.g.length} mẫu ngữ pháp · ${w.length} từ mới · ${k.length} kanji</div></div>
-      ${its.length?`<div class="go"><sakuga-button data-href="#/learn?d=${d}&l=${l}">Học & làm bài</sakuga-button></div>`:""}</section>
-    <h2>Ngữ pháp</h2><div class="glist">${L.g.map((g,i)=>`<section class="card gp"><div class="gpt"><span class="gn">${i+1}</span><b class="jp">${esc(g.p)}</b></div>
+      <div class="go">${its.length?`<sakuga-button data-href="#/learn?d=${d}&l=${l}">Học từ & kanji</sakuga-button>`:""}<sakuga-button variant="secondary" data-href="#/quiz?gd=${d}&gl=${l}&m=mc${q.task?"&task="+encodeURIComponent(q.task):""}">Ôn ngữ pháp 🔁</sakuga-button><sakuga-button variant="secondary" data-href="#/shadow?d=${d}&l=${l}">Shadowing 🗣</sakuga-button></div></section>
+    <h2>Ngữ pháp</h2><div class="glist">${L.g.map((g,i)=>`<section class="card gp"><div class="gpt"><span class="gn">${i+1}</span><b class="jp">${esc(g.p)}</b>${cardTag("g:"+d+":"+l+":"+i)}</div>
       <div class="gm">${esc(g.m)}</div>${g.ex?`<div class="gex"><button class="say" data-say="${esc(g.ex[0])}" title="Nghe">🔊</button><div><div class="jp">${rtS(g.ex[0])}</div><div class="muted">${esc(g.ex[1])}</div></div></div>`:""}</section>`).join("")}</div>`;
   if(w.length)h+=`<h2>Từ mới (${w.length})</h2><section class="card"><table class="words">${w.map((x,i)=>`<tr><td class="n">${i+1}</td><td class="w">${rt(x.jp,x.kana)}</td><td class="k">${esc(x.kana)}</td><td>${esc(x.vi)}</td><td style="width:36px"><button class="say" data-say="${esc(x.kana||x.jp)}" title="Nghe">🔊</button></td></tr>`).join("")}</table></section>`;
   if(k.length)h+=`<h2>Kanji (${k.length})</h2><div class="kgrid">${k.map(x=>`<div class="card kc"><div class="ch">${esc(x.jp)}</div><div class="hv">${esc(x.hv)}</div><div>${esc(x.vi)}</div><dl>${x.on?`<dt>On</dt><dd>${esc(x.on)}</dd>`:""}${x.kun?`<dt>Kun</dt><dd>${esc(x.kun)}</dd>`:""}
@@ -509,6 +551,94 @@ function viewKnow(q){
   else h+=`<p class="lead" style="margin-top:20px">Bài này sách không có kanji mới — ôn lại kanji các bài trước.</p>`;
   h+=`<div class="acts">${l>ls[0]?`<a class="pbtn" href="#/kienthuc?d=${d}&l=${l-1}">← Bài ${l-1}</a>`:""}${l<ls.at(-1)?`<a class="pbtn" href="#/kienthuc?d=${d}&l=${l+1}">Bài ${l+1} →</a>`:""}</div>`;
   app.innerHTML=h;
+}
+
+/* ---------- Shadowing: nghe → nhại theo → ghi âm so sánh ---------- */
+let SH={run:false,i:0,rec:{},mr:null,stream:null};
+function stopShadow(){SH.run=false;try{speechSynthesis.cancel()}catch(e){}
+  try{if(SH.mr&&SH.mr.state!=="inactive")SH.mr.stop()}catch(e){}
+  if(SH.stream){SH.stream.getTracks().forEach(t=>t.stop());SH.stream=null}}
+function jaVoice(){const v=(window.speechSynthesis&&speechSynthesis.getVoices())||[];return v.find(x=>/ja[-_]JP/i.test(x.lang)&&/Google|Natural|Online/i.test(x.name))||v.find(x=>/^ja/i.test(x.lang))}
+function speakP(text,rate){return new Promise(res=>{
+  if(!window.speechSynthesis){setTimeout(res,1500);return}
+  const u=new SpeechSynthesisUtterance(text);u.lang="ja-JP";u.rate=rate;const v=jaVoice();if(v)u.voice=v;
+  const t0=performance.now(),cap=setTimeout(()=>res(performance.now()-t0),text.length*450/rate+4000);
+  u.onend=u.onerror=()=>{clearTimeout(cap);res(performance.now()-t0)};
+  speechSynthesis.cancel();speechSynthesis.speak(u)})}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function shadowSents(d,l){
+  const L=((window.NGUPHAP||{})[d]||{})[l],out=[];
+  if(L)L.g.forEach(g=>{if(g.ex)out.push({jp:g.ex[0],vi:g.ex[1],src:g.p})});
+  if(!out.length)ITEMS.filter(x=>x.d===d&&x.l===+l&&x.t==="w").forEach(x=>out.push({jp:x.jp,vi:x.vi,src:x.kana}));
+  return out;
+}
+function viewShadow(q){
+  let last={};try{last=JSON.parse(localStorage.getItem("kt")||"{}")}catch(e){}
+  const d=KBOOK[q.d]?q.d:(KBOOK[last.d]?last.d:"S");
+  const lessons=[...new Set(ITEMS.filter(x=>x.d===d&&x.l>0).map(x=>x.l).concat(Object.keys((window.NGUPHAP||{})[d]||{}).map(Number)))].sort((a,b)=>a-b);
+  const l=lessons.includes(+q.l)?+q.l:(last.d===d&&lessons.includes(+last.l)?+last.l:lessons[0]);
+  const list=shadowSents(d,l),o=S.opt;
+  o.shRate=o.shRate||.85;o.shRep=o.shRep||2;o.shMode=o.shMode||"repeat";
+  SH.i=0;SH.rec={};
+  const sel=(id,cur,arr)=>`<select id="${id}">${arr.map(([v,t])=>`<option value="${v}" ${String(cur)===String(v)?"selected":""}>${t}</option>`).join("")}</select>`;
+  app.innerHTML=`<div class="lhead"><h1>Shadowing 🗣</h1></div>
+    <p class="lead">Nghe câu mẫu → nói đuổi theo ngay, bắt chước ngữ điệu. Lượt 1 nhìn chữ, lượt sau bật <b>Ẩn chữ</b>. Bấm 🎙 để ghi âm giọng mình rồi ▷ nghe lại so với 🔊 giọng mẫu.</p>
+    <section class="card shctl">
+      <label>Sách ${sel("shD",d,Object.entries(KBOOK).map(([k,v])=>[k,v[0]+" "+v[1]]))}</label>
+      <label>Bài ${sel("shL",l,lessons.map(n=>[n,"Bài "+n]))}</label>
+      <label>Tốc độ ${sel("shR",o.shRate,[[.7,"chậm 0.7×"],[.85,"vừa 0.85×"],[1,"thường 1×"],[1.15,"nhanh 1.15×"]])}</label>
+      <label>Mỗi câu ${sel("shN",o.shRep,[[1,"1 lần"],[2,"2 lần"],[3,"3 lần"],[5,"5 lần"]])}</label>
+      <label>Kiểu ${sel("shM",o.shMode,[["repeat","Nghe rồi nhắc lại (có khoảng nghỉ)"],["shadow","Nói đuổi theo (shadowing liền)"]])}</label>
+      <label><input type="checkbox" id="shH" ${o.shHide?"checked":""}> Ẩn chữ</label>
+      <label><input type="checkbox" id="shV" ${o.shHideVi?"checked":""}> Ẩn nghĩa</label>
+      <span class="shgo"><sakuga-button id="shPlay">▶ Bắt đầu</sakuga-button></span>
+      <div class="muted" id="shWarn" style="font-size:12.5px;width:100%"></div></section>
+    <div class="shlist ${o.shHide?"hidejp":""} ${o.shHideVi?"hidevi":""}">${list.map((x,i)=>`<section class="card sh" data-i="${i}"><span class="gn">${i+1}</span>
+      <div class="shtx"><div class="jp shj">${rtS(x.jp)}</div><div class="muted shv">${esc(x.vi)}${x.src?` <span class="shsrc">· ${esc(x.src)}</span>`:""}</div></div>
+      <div class="shb"><button class="say" data-sh="${i}" title="Nghe mẫu">🔊</button><button class="mic" data-rec="${i}" title="Ghi âm giọng mình">🎙</button><button class="say" data-pl="${i}" title="Nghe lại giọng mình" disabled>▷</button></div></section>`).join("")}</div>
+    ${list.length?"":`<div class="card empty">Bài này chưa có câu mẫu.</div>`}`;
+  const save2=()=>save(),go=(dd,ll)=>{location.hash=`#/shadow?d=${dd}&l=${ll}`};
+  $("#shD").onchange=e=>go(e.target.value,1);$("#shL").onchange=e=>go(d,e.target.value);
+  $("#shR").onchange=e=>{o.shRate=+e.target.value;save2()};$("#shN").onchange=e=>{o.shRep=+e.target.value;save2()};
+  $("#shM").onchange=e=>{o.shMode=e.target.value;save2()};
+  $("#shH").onchange=e=>{o.shHide=e.target.checked;save2();$(".shlist").classList.toggle("hidejp",o.shHide)};
+  $("#shV").onchange=e=>{o.shHideVi=e.target.checked;save2();$(".shlist").classList.toggle("hidevi",o.shHideVi)};
+  const warn=()=>{const w=$("#shWarn");if(!w)return;w.textContent="";if(!window.speechSynthesis)$("#shWarn").textContent="Trình duyệt không có giọng đọc — dùng Chrome / Edge.";
+    else if(!jaVoice())$("#shWarn").textContent="Chưa thấy giọng đọc tiếng Nhật. Windows: Cài đặt → Thời gian & ngôn ngữ → Giọng nói → thêm tiếng Nhật; hoặc dùng Chrome / Edge.";};
+  warn();if(window.speechSynthesis)speechSynthesis.onvoiceschanged=warn;
+  const cards=[...app.querySelectorAll(".sh")];
+  const mark=i=>{cards.forEach((c,j)=>c.classList.toggle("on",j===i));if(cards[i])cards[i].scrollIntoView({block:"center",behavior:"smooth"})};
+  const btn=$("#shPlay");
+  async function run(){
+    SH.run=true;btn.textContent="⏸ Dừng";
+    for(let i=SH.i;i<list.length&&SH.run;i++){
+      SH.i=i;mark(i);
+      for(let r=0;r<o.shRep&&SH.run;r++){
+        const dur=await speakP(list[i].jp,o.shRate);if(!SH.run)break;
+        await sleep(o.shMode==="repeat"?Math.max(1500,dur*1.15):600);
+      }
+    }
+    if(SH.run){SH.i=0;toast("Xong một lượt 🎉 Thử lại với Ẩn chữ nhé");const F=window.SakugaFX;if(F){const p=F.at(btn);F.sfx("don",p.x,p.y-30,{size:60})}}
+    SH.run=false;btn.textContent="▶ Bắt đầu";mark(-1);
+  }
+  btn.onclick=()=>{if(SH.run){stopShadow();btn.textContent="▶ Tiếp tục"}else run()};
+  app.querySelector(".shlist").addEventListener("click",async e=>{
+    const a=e.target.closest("[data-sh]"),rb=e.target.closest("[data-rec]"),pb=e.target.closest("[data-pl]");
+    if(a){stopShadow();btn.textContent="▶ Bắt đầu";const i=+a.dataset.sh;SH.i=i;mark(i);speakP(list[i].jp,o.shRate)}
+    if(pb){const u=SH.rec[pb.dataset.pl];if(u)new Audio(u).play()}
+    if(rb){const i=+rb.dataset.rec;
+      if(SH.mr&&SH.mr.state==="recording"){SH.mr.stop();return}
+      if(!navigator.mediaDevices||!window.MediaRecorder){toast("Trình duyệt không hỗ trợ ghi âm");return}
+      try{SH.run=false;speechSynthesis.cancel();
+        SH.stream=await navigator.mediaDevices.getUserMedia({audio:true});
+        const ch=[],mr=new MediaRecorder(SH.stream);SH.mr=mr;
+        mr.ondataavailable=ev=>ch.push(ev.data);
+        mr.onstop=()=>{rb.classList.remove("rec");if(SH.stream){SH.stream.getTracks().forEach(t=>t.stop());SH.stream=null}
+          if(ch.length){SH.rec[i]=URL.createObjectURL(new Blob(ch,{type:mr.mimeType}));const p=app.querySelector(`[data-pl="${i}"]`);if(p){p.disabled=false;new Audio(SH.rec[i]).play()}}};
+        rb.classList.add("rec");mr.start();setTimeout(()=>{if(mr.state==="recording")mr.stop()},12000);
+        toast("Đang ghi âm… nói xong bấm 🎙 lần nữa");
+      }catch(err){toast("Không mở được micro (cần cho phép quyền micro)")}}
+  });
 }
 
 /* ---------- danh sách học ---------- */
@@ -553,7 +683,7 @@ function showQ(){
   app.innerHTML=`<div class="qtop"><a href="#/" class="muted" style="text-decoration:none" title="Thoát">✕</a><div class="bar"><i style="width:${answered/s.total*100}%"></i></div>
     <span class="muted" style="font-variant-numeric:tabular-nums;font-size:13px">${answered}/${s.total}</span></div>
     <section class="card qcard"><div class="qtype">${esc(Q.label)}${s.first[Q.id]!==undefined?" · làm lại":""}</div>
-    <div class="prompt ${Q.pv?"vi":""}">${Q.tipP?rt(Q.prompt,Q.kana):esc(Q.prompt)}</div><div class="hint">${esc(Q.hint)}</div>
+    <div class="prompt ${Q.pv?"vi":""} ${Q.pl?"long":""}">${Q.tipP?rt(Q.prompt,Q.kana):Q.pl?rtS(Q.prompt):esc(Q.prompt)}</div><div class="hint">${esc(Q.hint)}</div>
     ${Q.typed?`<form class="typein" id="tf" autocomplete="off"><input id="ti" placeholder="${Q.typed==="ja"?"Gõ kana / kanji, hoặc romaji (vd: ryoushin)…":BY[Q.id].t==="w"?"Nghĩa tiếng Việt (có dấu hoặc không dấu)…":"Âm Hán Việt hoặc nghĩa…"}" autocomplete="off" autocapitalize="off" spellcheck="false" lang="${Q.typed==="ja"?"ja":"vi"}"><button class="btn-p" type="submit">Kiểm tra</button></form>`
     :`<div class="opts">${Q.opts.map((o,i)=>`<button class="opt ${Q.jpOpts?"jpo":""}" data-i="${i}"><kbd>${i+1}</kbd><span>${Q.tipO?rt(o):esc(o)}</span></button>`).join("")}</div>`}
     <div class="fb" id="fb"></div></section>
@@ -584,7 +714,7 @@ function settle(ok,el,typed){
   s.queue.shift();
   let requeued=null;
   if(!ok){const pos=Math.min(s.queue.length,3+Math.floor(Math.random()*3));requeued=makeQ(it,s.mode,s.typed);s.queue.splice(pos,0,requeued)}
-  const info=it.t==="w"?`<b>${rt(it.jp,it.kana)}</b>${it.kana?` <span class="jp">（${esc(it.kana)}）</span>`:""} — ${esc(it.vi)}`
+  const info=it.t==="g"?`<b class="jp">${esc(it.jp)}</b> — ${esc(it.m)}${it.ex?`<br><span class="jp">${esc(it.ex[0])}</span><br><span class="muted">${esc(it.ex[1])}</span>`:""}`:it.t==="w"?`<b>${rt(it.jp,it.kana)}</b>${it.kana?` <span class="jp">（${esc(it.kana)}）</span>`:""} — ${esc(it.vi)}`
     :`<b>${esc(it.jp)}</b> ${esc(it.hv)} — ${esc(it.vi)}<br><span class="muted jp">${esc([it.on,it.kun].filter(Boolean).join(" ／ "))}</span>`;
   const fb=$("#fb");fb.className="fb show "+(ok?"ok":"no");
   const HOW={exact:"",accent:"Đúng (gõ không dấu).",synonym:"Đúng — từ đồng nghĩa.",typo:"Đúng — sai chính tả nhẹ.",partial:"Gần đúng — tính là đúng.",kana:"Đúng (viết bằng kana).",kanji:"Đúng (viết bằng kanji).",romaji:"Đúng (gõ romaji).",reading:"Đúng — cách đọc của kanji."};

@@ -97,7 +97,7 @@ def T(cat, text, mins, href=None):
     if href: t["link"] = href
     return t
 
-SRS = "Luyện tập: ôn hết từ đến hạn ôn lại (SRS)"
+SRS = "Lặp cách quãng (SRS): ôn hết từ, kanji, ngữ pháp đến hạn trong tab Luyện tập"
 
 def jp_weekday(d, j, p):
     tasks = [T("JP", SRS, 15, link())]
@@ -132,13 +132,15 @@ def jp_weekday(d, j, p):
         if "n3" in j:
             gl = "; ".join(f"#{i} {g[0]}" for i, g in j["n3"])
             tasks.append(T("JP", f"Ngữ pháp N3 bổ sung (file 01): {gl} — đọc ví dụ, tự đặt 2 câu/mẫu", 25))
-    listen = {1: "NHK World 'Easy Japanese' 1 bài (nghe 2 lần, nhại theo)",
-              2: "Nghe CD bài đang học (sách vàng) + shadowing hội thoại 10 phút",
-              3: "Choukai N3: 5 câu (Shin Kanzen Master / đề mẫu) + nghe lại script"}[p]
+    listen = {1: "Shadowing 15′: câu ví dụ bài đang học trên web (nghe → nhại → ghi âm so sánh) + NHK 'Easy Japanese' 1 bài",
+              2: "Shadowing 15′: câu ví dụ bài đang học trên web + hội thoại CD sách vàng (nghe 1 lần, nhại 3 lần)",
+              3: "Choukai N3: 5 câu (Shin Kanzen Master / đề mẫu) + shadowing script câu sai"}[p]
+    sd, sl = (j["deck"], j["lesson"]) if "deck" in j else ("S", j["review"][0])
+    shadow = f"#/shadow?d={sd}&l={sl}" if p < 3 or sd == "C" else None
     read = {1: "Đọc 1 truyện Tadoku level 0–1 (tadoku.org, miễn phí)",
             2: "Đọc 1 bài NHK News Web Easy, tra từ mới bằng Mazii",
             3: "Dokkai: bài đọc trong sách xanh hoặc 1 đoạn N3 (Shin Kanzen Master Dokkai), bấm giờ"}[p]
-    return tasks + [T("JP", listen, 15), T("JP", read, 15)]
+    return tasks + [T("JP", listen, 15, shadow), T("JP", read, 15)]
 
 def build_day(d):
     w, p = week_of(d), phase(week_of(d))
