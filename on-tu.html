@@ -838,7 +838,7 @@ function testPaper(E,st){
   h+=`<section class="card tpart"><h2 class="tpt">Phần 4　作文</h2><p class="muted">${esc(E.essayRubric)}</p>`;
   E.essays.forEach((x,i)=>{const v=st.es[i]||"",n=Q.length+1+(i<3?0:1);
     let chk="";if(done&&x.pat&&v.trim()){const r=checkSent({jp:x.pat},v);chk=r.ok?`<div class="te ok">✓ Có dùng mẫu (máy chỉ kiểm tra có mẫu hay không — ngữ pháp còn lại bạn tự soát)</div>`:`<div class="te no">✗ ${esc(r.msg)}</div>`}
-    h+=`<div class="tq"><div class="tp"><b>${i<3?"66"+"abc"[i]:"67"}.</b> ${esc(x.t)} <span class="muted">(${x.max} điểm)</span></div>
+    h+=`<div class="tq"><div class="tp"><b>${i<3?(Q.length+1)+"abc"[i]:Q.length+2}.</b> ${esc(x.t)} <span class="muted">(${x.max} điểm)</span></div>
       <textarea class="tw" data-i="${i}" lang="ja" rows="${x.long?5:2}" placeholder="Viết bằng tiếng Nhật…" ${done?"disabled":""}>${esc(v)}</textarea>
       ${done?`${chk}<div class="te">${x.rubric?esc(x.rubric)+"<br>":""}Bài mẫu: <span class="jp">${esc(x.sample)}</span></div>
       <label class="tself">Tự chấm: <select data-s="${i}"><option value="">—</option>${[...Array(x.max+1).keys()].map(k=>`<option ${String(st.self[i])===String(k)?"selected":""}>${k}</option>`).join("")}</select> / ${x.max}</label>`:""}</div>`});
